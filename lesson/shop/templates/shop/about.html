@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=9">
 </head>
-<body>
+<body class="dark-store">
 
     <!-- 1. Keng va Zamonaviy Navbar -->
     <header class="store-navbar">
@@ -209,5 +209,10 @@
         </div>
     </footer>
 
+    <script>
+        if (localStorage.getItem('electrostore_theme') === 'light') {
+            document.body.classList.remove('dark-store');
+        }
+    </script>
 </body>
 </html>

@@ -937,3 +937,352 @@ body {
     object-fit: cover;
     display: block;
 }
+
+/* ==============================================================================
+   6. Unified Dark Store Theme & Large Sales Promo Banners
+   ============================================================================== */
+body.dark-store {
+    background-color: #050814;
+    color: #f8fafc;
+}
+
+body.dark-store .store-navbar {
+    background: rgba(5, 8, 20, 0.9);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-store .store-brand {
+    color: #ffffff;
+}
+body.dark-store .store-brand span {
+    color: #818cf8;
+}
+
+body.dark-store .jdu-partner-badge {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+}
+body.dark-store .jdu-partner-badge:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+body.dark-store .nav-center-link {
+    color: #cbd5e1;
+}
+body.dark-store .nav-center-link:hover,
+body.dark-store .nav-center-link.active {
+    color: #818cf8;
+}
+
+body.dark-store .btn-outline-secondary {
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.35);
+}
+body.dark-store .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.dark-store .btn-outline-primary {
+    color: #a5b4fc;
+    border-color: rgba(129, 140, 248, 0.5);
+}
+body.dark-store .btn-outline-primary:hover {
+    background: #5b63f5;
+    border-color: #5b63f5;
+    color: #ffffff;
+}
+
+/* Seamless Dark Category Strip */
+body.dark-store .category-strip {
+    background: linear-gradient(180deg, #03060f 0%, #050814 100%);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+body.dark-store .category-circle-item {
+    color: #cbd5e1;
+}
+body.dark-store .category-circle-item:hover {
+    color: #a5b4fc;
+}
+
+body.dark-store .category-circle-thumb {
+    border-color: rgba(129, 140, 248, 0.28);
+    background: radial-gradient(circle at center, #ffffff 42%, #e2e8f0 100%);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-store .category-circle-item:hover .category-circle-thumb,
+body.dark-store .category-circle-item.active .category-circle-thumb {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 12px 26px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-store .category-circle-all {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    color: #a5b4fc;
+}
+
+/* Seamless Dark Catalog Section */
+body.dark-store .trending-section {
+    background-color: #050814;
+    padding-top: 2.25rem;
+}
+
+body.dark-store .trending-header {
+    border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+body.dark-store .trending-title,
+body.dark-store .category-row-title {
+    color: #f8fafc;
+}
+
+body.dark-store .category-count-pill {
+    background: rgba(99, 102, 241, 0.16);
+    color: #a5b4fc;
+    border: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+body.dark-store .view-all-link {
+    color: #a5b4fc;
+}
+
+body.dark-store .row-scroll-btn {
+    background: #0d1326;
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+body.dark-store .row-scroll-btn:hover {
+    background: #5b63f5;
+    border-color: #5b63f5;
+    color: #ffffff;
+}
+
+body.dark-store .mode-switcher-pill {
+    background: #0d1326 !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Dark Product Cards */
+body.dark-store .trend-card {
+    background: #0b1124;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+body.dark-store .trend-card:hover {
+    background: #0f1730;
+    border-color: rgba(129, 140, 248, 0.45);
+    box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.65);
+}
+
+body.dark-store .trend-img-wrap {
+    background: radial-gradient(circle at center, #ffffff 45%, #e2e8f0 100%);
+}
+
+body.dark-store .trend-name {
+    color: #f8fafc;
+}
+body.dark-store .trend-name:hover {
+    color: #a5b4fc;
+}
+
+body.dark-store .trend-subtitle {
+    color: #94a3b8;
+}
+
+body.dark-store .trend-price {
+    color: #ffffff;
+}
+
+body.dark-store .trend-rating-count {
+    color: #94a3b8;
+}
+
+body.dark-store .products-row-scroll::-webkit-scrollbar-track {
+    background: #0b1124;
+}
+body.dark-store .products-row-scroll::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+body.dark-store .products-row-scroll::-webkit-scrollbar-thumb:hover {
+    background: #6366f1;
+}
+
+body.dark-store footer {
+    background-color: #03060f !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+    color: #94a3b8 !important;
+}
+body.dark-store footer .text-dark {
+    color: #f8fafc !important;
+}
+
+/* Unified Large Sales Promo Banners (Consistent Indigo-Midnight Palette) */
+.promo-banner {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    background: radial-gradient(ellipse 75% 90% at 75% 50%, rgba(99, 102, 241, 0.24) 0%, rgba(15, 23, 42, 0.5) 48%, #070b1a 85%),
+                linear-gradient(135deg, #070b19 0%, #0e1530 100%);
+    border: 1px solid rgba(129, 140, 248, 0.22);
+    box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.6);
+    margin-bottom: 1.5rem;
+    min-height: 235px;
+}
+
+.promo-banner.promo-banner-lg {
+    min-height: 305px;
+}
+
+.promo-banner-img {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 56%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 1;
+}
+
+.promo-banner-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, #070b1a 0%, #070b1a 38%, rgba(7, 11, 26, 0.88) 54%, rgba(7, 11, 26, 0.28) 78%, rgba(7, 11, 26, 0.1) 100%);
+    pointer-events: none;
+}
+
+.promo-banner-content {
+    position: relative;
+    z-index: 3;
+    padding: 2.25rem 2.75rem;
+    max-width: 56%;
+}
+
+.promo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    color: #c7d2fe;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.38rem 0.9rem;
+    border-radius: 50rem;
+    margin-bottom: 0.9rem;
+}
+
+.promo-title {
+    font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 0.65rem;
+}
+
+.promo-title span {
+    background: linear-gradient(90deg, #a5b4fc 0%, #7c84ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.promo-desc {
+    color: #cbd5e1;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    margin-bottom: 1.35rem;
+}
+
+.promo-cta-btn {
+    background: linear-gradient(135deg, #7c84ff 0%, #5b63f5 100%);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.65rem 1.4rem;
+    border-radius: 50rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgba(91, 99, 245, 0.4);
+    transition: all 0.22s ease;
+}
+.promo-cta-btn:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(91, 99, 245, 0.55);
+}
+
+@media (max-width: 991px) {
+    .promo-banner-img {
+        width: 100%;
+        opacity: 0.35;
+    }
+    .promo-banner-scrim {
+        background: linear-gradient(90deg, rgba(7, 11, 26, 0.95) 0%, rgba(7, 11, 26, 0.72) 100%);
+    }
+    .promo-banner-content {
+        max-width: 100%;
+        padding: 1.75rem 1.5rem;
+    }
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+body:not(.dark-store) .theme-toggle-btn {
+    background: #f8fafc;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+.theme-toggle-btn:hover {
+    border-color: #818cf8;
+    color: #818cf8;
+}
+
+/* Dark Theme Support for /about/ Page */
+body.dark-store .about-card {
+    background: #0b1124;
+    border-color: rgba(148, 163, 184, 0.14);
+    color: #f8fafc;
+}
+body.dark-store .about-card .text-muted {
+    color: #94a3b8 !important;
+}
+body.dark-store .about-logo-box {
+    background: #ffffff;
+    border-color: rgba(129, 140, 248, 0.25);
+}
+body.dark-store .about-meta-list {
+    background: #070b19;
+    border-color: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+}
+body.dark-store .about-meta-row {
+    border-bottom-color: rgba(148, 163, 184, 0.15);
+}
+body.dark-store .about-meta-row .text-dark {
+    color: #f8fafc !important;
+}
