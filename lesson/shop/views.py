@@ -25,11 +25,15 @@ def product_list(request):
     products = Product.objects.select_related('category').all()
     if category_id:
         products = products.filter(category_id=category_id)
-    categories = Category.objects.all()
+    categories = Category.objects.prefetch_related('products').all()
+    active_category = categories.filter(id=category_id).first() if category_id else None
+    display_categories = [active_category] if active_category else categories
     context = {
         'products': products,
         'categories': categories,
+        'display_categories': display_categories,
         'selected_category': str(category_id),
+        'active_category': active_category,
         'view_type': 'Function-based View (FBV)',
     }
     return render(request, 'shop/product_list.html', context)
@@ -97,9 +101,14 @@ class ProductListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        category_id = self.request.GET.get('category', '')
+        categories = Category.objects.prefetch_related('products').all()
         context['view_type'] = 'Class-based View (ListView)'
-        context['categories'] = Category.objects.all()
-        context['selected_category'] = str(self.request.GET.get('category', ''))
+        context['categories'] = categories
+        context['selected_category'] = str(category_id)
+        active_category = categories.filter(id=category_id).first() if category_id else None
+        context['active_category'] = active_category
+        context['display_categories'] = [active_category] if active_category else categories
         return context
 
 

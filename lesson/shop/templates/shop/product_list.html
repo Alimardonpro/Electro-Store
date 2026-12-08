@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
 </head>
 <body>
 
@@ -194,81 +194,116 @@
         </div>
     </section>
 
-    <!-- 4. Trending Products (Bir qatorda 6 ta mahsulot) -->
+    <!-- 4. Har bir Gadjet Turi alohida qatorda (Gorizontal Scroll) -->
     <section id="trending-products" class="trending-section">
         <div class="container-fluid px-3 px-md-5">
 
-            <!-- Header -->
-            <div class="trending-header">
+            <!-- Umumiy Sarlavha va Rejim almashtirgich -->
+            <div class="trending-header border-bottom pb-3 mb-4">
                 <div class="d-flex align-items-center flex-wrap gap-3">
-                    <h2 class="trending-title">Ommabop Mahsulotlar</h2>
+                    <h2 class="trending-title">
+                        {% if active_category %}
+                            {{ active_category.name }}
+                        {% else %}
+                            Gadjetlar Katalogi
+                        {% endif %}
+                    </h2>
                     <div class="d-inline-flex align-items-center gap-1 bg-light border rounded-pill p-1">
                         <a href="{% url 'shop:product_list_fbv' %}" class="btn btn-sm rounded-pill px-2 py-0 {% if 'Function' in view_type %}btn-primary{% else %}text-muted{% endif %}" style="font-size: 0.72rem;">FBV</a>
                         <a href="{% url 'shop:product_list_cbv' %}" class="btn btn-sm rounded-pill px-2 py-0 {% if 'Class' in view_type %}btn-primary{% else %}text-muted{% endif %}" style="font-size: 0.72rem;">CBV</a>
                     </div>
                 </div>
 
-                <a href="{% url 'shop:product_list' %}#trending-products" class="view-all-link">
-                    Barchasini ko'rish <i class="bi bi-arrow-right"></i>
-                </a>
+                {% if active_category %}
+                    <a href="{% url 'shop:product_list' %}#trending-products" class="view-all-link">
+                        <i class="bi bi-arrow-left"></i> Barcha kategoriyalarni ko'rish
+                    </a>
+                {% endif %}
             </div>
 
-            <!-- 6 Columns Grid -->
-            <div class="products-grid-6">
-                {% for product in products %}
-                    <div class="trend-card">
-                        <!-- Uniform Rounded Photo Box -->
-                        <div class="trend-img-wrap">
-                            <button type="button" class="wishlist-btn" onclick="event.preventDefault(); this.classList.toggle('liked'); this.querySelector('i').classList.toggle('bi-heart'); this.querySelector('i').classList.toggle('bi-heart-fill');" title="Saqlash">
-                                <i class="bi bi-heart"></i>
-                            </button>
+            <!-- Har bir kategoriya uchun alohida qator -->
+            {% for cat in display_categories %}
+                {% if cat.products.all %}
+                    <div class="category-row-block">
+                        <!-- Kategoriya qatori sarlavhasi va chap/o'ng scroll tugmalari -->
+                        <div class="category-row-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <h3 class="category-row-title">
+                                    {{ cat.name }}
+                                    <span class="category-count-pill">{{ cat.products.count }} ta</span>
+                                </h3>
+                            </div>
 
-                            <a href="{% url 'shop:product_detail' product.id %}" class="d-block w-100 h-100">
-                                {% if product.image %}
-                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="trend-img">
-                                {% else %}
-                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
-                                        <i class="bi bi-laptop fs-1 opacity-50"></i>
-                                    </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="row-scroll-controls">
+                                    <button type="button" class="row-scroll-btn" onclick="scrollCategoryRow('cat-row-{{ cat.id }}', -1)" aria-label="Chapga">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+                                    <button type="button" class="row-scroll-btn" onclick="scrollCategoryRow('cat-row-{{ cat.id }}', 1)" aria-label="O'ngga">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </div>
+                                {% if not active_category %}
+                                    <a href="?category={{ cat.id }}#trending-products" class="view-all-link">
+                                        Tanlash <i class="bi bi-arrow-right"></i>
+                                    </a>
                                 {% endif %}
-                            </a>
+                            </div>
                         </div>
 
-                        <!-- Product Name -->
-                        <a href="{% url 'shop:product_detail' product.id %}" class="trend-name" title="{{ product.name }}">
-                            {{ product.name }}
-                        </a>
+                        <!-- Sig'magani pastga tushmasdan yonga scroll bo'ladigan qator -->
+                        <div id="cat-row-{{ cat.id }}" class="products-row-scroll">
+                            {% for product in cat.products.all %}
+                                <div class="trend-card-col">
+                                    <div class="trend-card">
+                                        <div class="trend-img-wrap">
+                                            <button type="button" class="wishlist-btn" onclick="event.preventDefault(); this.classList.toggle('liked'); this.querySelector('i').classList.toggle('bi-heart'); this.querySelector('i').classList.toggle('bi-heart-fill');" title="Saqlash">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
 
-                        <!-- Subtitle -->
-                        <div class="trend-subtitle">
-                            {% if product.category %}{{ product.category.name }}{% else %}Elektronika{% endif %} • {{ product.stock }} ta
-                        </div>
+                                            <a href="{% url 'shop:product_detail' product.id %}" class="d-block w-100 h-100">
+                                                {% if product.image %}
+                                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="trend-img">
+                                                {% else %}
+                                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                                                        <i class="bi bi-laptop fs-1 opacity-50"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </a>
+                                        </div>
 
-                        <!-- Price -->
-                        <div class="trend-price">
-                            {{ product.price|floatformat:0|intcomma }} so'm
-                        </div>
+                                        <a href="{% url 'shop:product_detail' product.id %}" class="trend-name" title="{{ product.name }}">
+                                            {{ product.name }}
+                                        </a>
 
-                        <!-- Rating -->
-                        <div class="trend-rating">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-half"></i>
-                            <span class="trend-rating-count">(4.8)</span>
+                                        <div class="trend-subtitle">
+                                            {{ cat.name }} • {{ product.stock }} ta
+                                        </div>
+
+                                        <div class="trend-price">
+                                            {{ product.price|floatformat:0|intcomma }} so'm
+                                        </div>
+
+                                        <div class="trend-rating">
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-half"></i>
+                                            <span class="trend-rating-count">(4.8)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
                         </div>
                     </div>
-                {% empty %}
-                    <div class="col-12 text-center py-5" style="grid-column: 1 / -1;">
-                        <i class="bi bi-inbox display-4 text-muted"></i>
-                        <p class="text-muted mt-2 mb-3">Ushbu kategoriyada hozircha mahsulotlar mavjud emas.</p>
-                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4">
-                            Barcha mahsulotlarni ko'rish
-                        </a>
-                    </div>
-                {% endfor %}
-            </div>
+                {% endif %}
+            {% empty %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-2 mb-3">Hozircha mahsulotlar mavjud emas.</p>
+                </div>
+            {% endfor %}
 
         </div>
     </section>
@@ -310,6 +345,15 @@
                 });
             }
         })();
+
+        // Kategoriya qatorlarini yonga scroll qilish
+        function scrollCategoryRow(rowId, direction) {
+            const row = document.getElementById(rowId);
+            if (row) {
+                const scrollAmount = Math.max(row.clientWidth * 0.65, 320);
+                row.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+            }
+        }
     </script>
 
 </body>
