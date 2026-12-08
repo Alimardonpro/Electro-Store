@@ -10,4 +10,4 @@ class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ['id', 'name', 'category', 'category_name', 'price', 'stock', 'image']
+        fields = ['id', 'name', 'description', 'category', 'category_name', 'price', 'stock', 'sold_count', 'image']

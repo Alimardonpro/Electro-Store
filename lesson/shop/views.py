@@ -51,8 +51,17 @@ def product_detail(request, id):
     select_related('category') orqali bog'liq kategoriya ham bitta so'rovda olinadi.
     """
     product = get_object_or_404(Product.objects.select_related('category'), id=id)
+    related_products = Product.objects.none()
+    if product.category_id:
+        related_products = (
+            Product.objects.select_related('category')
+            .filter(category_id=product.category_id)
+            .exclude(id=product.id)
+            .order_by('-id')[:6]
+        )
     context = {
         'product': product,
+        'related_products': related_products,
     }
     return render(request, 'shop/product_detail.html', context)
 
@@ -193,3 +202,172 @@ class ProductViewSet(viewsets.ModelViewSet):
     """
     queryset = Product.objects.select_related('category').all()
     serializer_class = ProductSerializer
+
+
+# ==============================================================================
+# Savatcha (Shopping Cart) — Session asosida ishlaydi
+# ==============================================================================
+def _get_cart(request):
+    cart = request.session.get('cart', {})
+    return cart if isinstance(cart, dict) else {}
+
+
+def cart_detail(request):
+    """
+    Savatchada tanlangan mahsulotlar ro'yxati va jami summani ko'rsatish.
+    """
+    cart = _get_cart(request)
+    product_ids = [int(pid) for pid in cart.keys()]
+    products_map = {
+        p.id: p for p in Product.objects.select_related('category').filter(id__in=product_ids)
+    }
+
+    cart_items = []
+    total_price = 0
+    total_items = 0
+
+    for pid_str, qty in cart.items():
+        pid = int(pid_str)
+        product = products_map.get(pid)
+        if not product:
+            continue
+        qty = max(1, int(qty))
+        subtotal = product.price * qty
+        total_price += subtotal
+        total_items += qty
+        cart_items.append({
+            'product': product,
+            'quantity': qty,
+            'subtotal': subtotal,
+        })
+
+    return render(request, 'shop/cart.html', {
+        'cart_items': cart_items,
+        'total_price': total_price,
+        'total_items': total_items,
+    })
+
+
+def cart_add(request, id):
+    """
+    Mahsulotni savatchaga qo'shish (tanlangan soni bilan).
+    """
+    product = get_object_or_404(Product, id=id)
+    if product.stock <= 0:
+        messages.warning(request, f"Kechirasiz, '{product.name}' hozircha omborda tugagan.")
+        referer = request.META.get('HTTP_REFERER')
+        return redirect(referer) if referer else redirect('shop:product_detail', id=product.id)
+
+    try:
+        qty = int(request.POST.get('quantity') or request.GET.get('quantity') or 1)
+    except (TypeError, ValueError):
+        qty = 1
+    qty = max(1, qty)
+
+    cart = _get_cart(request)
+    key = str(product.id)
+    new_qty = min(int(cart.get(key, 0)) + qty, product.stock)
+    cart[key] = new_qty
+    request.session['cart'] = cart
+    request.session.modified = True
+
+    messages.success(request, f"'{product.name}' savatchaga qo'shildi ({new_qty} dona).")
+
+    if request.POST.get('buy_now') == '1':
+        return redirect('shop:cart_detail')
+    referer = request.META.get('HTTP_REFERER')
+    return redirect(referer) if referer else redirect('shop:product_detail', id=product.id)
+
+
+def cart_update(request, id):
+    """
+    Savatchadagi mahsulot sonini oshirish, kamaytirish yoki yangilash.
+    """
+    product = get_object_or_404(Product, id=id)
+    cart = _get_cart(request)
+    key = str(product.id)
+
+    if key in cart:
+        action = request.POST.get('action')
+        current_qty = int(cart[key])
+        if action == 'inc':
+            new_qty = min(current_qty + 1, max(product.stock, 1))
+        elif action == 'dec':
+            new_qty = current_qty - 1
+        else:
+            try:
+                new_qty = int(request.POST.get('quantity', current_qty))
+            except (TypeError, ValueError):
+                new_qty = current_qty
+
+        if new_qty <= 0:
+            del cart[key]
+            messages.info(request, f"'{product.name}' savatchadan olib tashlandi.")
+        else:
+            cart[key] = min(new_qty, max(product.stock, 1))
+        request.session['cart'] = cart
+        request.session.modified = True
+
+    return redirect('shop:cart_detail')
+
+
+def cart_remove(request, id):
+    """
+    Mahsulotni savatchadan o'chirish.
+    """
+    cart = _get_cart(request)
+    key = str(id)
+    if key in cart:
+        del cart[key]
+        request.session['cart'] = cart
+        request.session.modified = True
+        messages.info(request, "Mahsulot savatchadan o'chirildi.")
+    return redirect('shop:cart_detail')
+
+
+def cart_clear(request):
+    """
+    Savatchani to'liq bo'shatish.
+    """
+    request.session['cart'] = {}
+    request.session.modified = True
+    messages.info(request, "Savatcha tozalandi.")
+    return redirect('shop:cart_detail')
+
+
+def cart_checkout(request):
+    """
+    Buyurtmani rasmiylashtirish: sotib olingan soni (sold_count) oshadi va ombor (stock) kamayadi.
+    """
+    if request.method != 'POST':
+        return redirect('shop:cart_detail')
+
+    cart = _get_cart(request)
+    if not cart:
+        messages.warning(request, "Savatchangiz bo'sh.")
+        return redirect('shop:cart_detail')
+
+    product_ids = [int(pid) for pid in cart.keys()]
+    products = Product.objects.filter(id__in=product_ids)
+    total_ordered = 0
+
+    for p in products:
+        qty = min(int(cart.get(str(p.id), 0)), p.stock)
+        if qty > 0:
+            p.sold_count += qty
+            p.stock -= qty
+            p.save(update_fields=['sold_count', 'stock'])
+            total_ordered += qty
+
+    request.session['cart'] = {}
+    request.session.modified = True
+
+    if total_ordered > 0:
+        messages.success(
+            request,
+            f"Tabriklaymiz! {total_ordered} dona mahsulot uchun buyurtmangiz muvaffaqiyatli rasmiylashtirildi!"
+        )
+    else:
+        messages.warning(request, "Tanlangan mahsulotlar omborda yetarli emas.")
+
+    return redirect('shop:cart_detail')

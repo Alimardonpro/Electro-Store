@@ -12,7 +12,7 @@ class ProductForm(forms.ModelForm):
     """
     class Meta:
         model = Product
-        fields = ['name', 'category', 'price', 'stock', 'image']
+        fields = ['name', 'category', 'price', 'stock', 'description', 'image']
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -30,6 +30,11 @@ class ProductForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Ombordagi sonini kiriting (masalan: 10)',
             }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Mahsulot haqida qisqacha ma\'lumot kiriting...',
+            }),
             'image': forms.ClearableFileInput(attrs={
                 'class': 'form-control',
             }),
@@ -39,6 +44,7 @@ class ProductForm(forms.ModelForm):
             'category': 'Kategoriya',
             'price': 'Narxi (so\'m)',
             'stock': 'Ombordagi soni',
+            'description': 'Mahsulot haqida',
             'image': 'Mahsulot rasmi',
         }
 

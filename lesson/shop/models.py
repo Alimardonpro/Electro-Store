@@ -30,8 +30,10 @@ class Product(models.Model):
         verbose_name="Kategoriya"
     )
     name = models.CharField(max_length=200, verbose_name="Mahsulot nomi")
+    description = models.TextField(blank=True, null=True, verbose_name="Mahsulot haqida")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Narxi")
     stock = models.IntegerField(default=0, verbose_name="Ombordagi soni")
+    sold_count = models.PositiveIntegerField(default=0, verbose_name="Sotib olingan soni")
     image = models.ImageField(upload_to='products/', null=True, blank=True, verbose_name="Mahsulot rasmi")
 
     # 4-topshiriq — Model metodi (__str__)

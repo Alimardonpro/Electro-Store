@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
 </head>
 <body class="dark-store">
 
@@ -43,6 +43,11 @@
 
             <!-- Tugmalar va Profil -->
             <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'shop:cart_detail' %}" class="nav-cart-btn" title="Savatcha">
+                    <i class="bi bi-cart3"></i>
+                    <span class="d-none d-sm-inline">Savatcha</span>
+                    <span class="cart-badge-count">{{ cart_count }}</span>
+                </a>
                 <button type="button" class="theme-toggle-btn" id="themeToggle" title="Yorug' / Qorong'i rejim">
                     <i class="bi bi-sun-fill" id="themeIcon"></i>
                 </button>
@@ -331,17 +336,29 @@
                                             {{ cat.name }} • {{ product.stock }} ta
                                         </div>
 
-                                        <div class="trend-price">
-                                            {{ product.price|floatformat:0|intcomma }} so'm
-                                        </div>
+                                        <div class="card-footer-row">
+                                            <div>
+                                                <div class="trend-price mb-1">
+                                                    {{ product.price|floatformat:0|intcomma }} so'm
+                                                </div>
 
-                                        <div class="trend-rating">
-                                            <i class="bi bi-star-fill"></i>
-                                            <i class="bi bi-star-fill"></i>
-                                            <i class="bi bi-star-fill"></i>
-                                            <i class="bi bi-star-fill"></i>
-                                            <i class="bi bi-star-half"></i>
-                                            <span class="trend-rating-count">(4.8)</span>
+                                                <div class="trend-rating">
+                                                    <i class="bi bi-star-fill"></i>
+                                                    <i class="bi bi-star-fill"></i>
+                                                    <i class="bi bi-star-fill"></i>
+                                                    <i class="bi bi-star-fill"></i>
+                                                    <i class="bi bi-star-half"></i>
+                                                    <span class="trend-rating-count">({{ product.sold_count }} ta sotilgan)</span>
+                                                </div>
+                                            </div>
+
+                                            <form method="post" action="{% url 'shop:cart_add' product.id %}" class="m-0">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="quick-cart-btn" title="Savatchaga qo'shish">
+                                                    <i class="bi bi-cart-plus"></i>
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>

@@ -1,186 +1,313 @@
+{% load static %}
 {% load humanize %}
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.name }} - Mahsulot tafsiloti</title>
+    <title>{{ product.name }} — ElectroStore</title>
     <!-- Google Fonts & Bootstrap 5.3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
-            --bg-page: #f8fafc;
-        }
-
-        body {
-            background-color: var(--bg-page);
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            color: #1e293b;
-            min-height: 100vh;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #64748b;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: color 0.2s;
-            margin-bottom: 1.5rem;
-        }
-        .back-link:hover {
-            color: #4f46e5;
-        }
-
-        .detail-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 1.25rem;
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
-        }
-
-        .product-large-img-box {
-            width: 100%;
-            height: 380px;
-            background-color: #f1f5f9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border-radius: 1rem;
-            border: 1px solid #e2e8f0;
-        }
-        .product-large-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .info-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 1rem;
-            padding: 1.25rem;
-            transition: all 0.2s;
-        }
-
-        .price-text {
-            font-size: 2rem;
-            font-weight: 800;
-            color: #4f46e5;
-            letter-spacing: -0.02em;
-        }
-
-        .url-pill {
-            background: #eef2ff;
-            color: #4f46e5;
-            padding: 0.35rem 0.8rem;
-            border-radius: 0.5rem;
-            font-family: monospace;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-    </style>
+    
+    <!-- Maxsus Static CSS Fayli -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
 </head>
-<body>
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                
-                <!-- Orqaga qaytish havolasi -->
-                <a href="{% url 'shop:product_list' %}" class="back-link">
-                    <i class="bi bi-arrow-left"></i> Barcha mahsulotlarga qaytish
+<body class="dark-store">
+
+    <!-- 1. Navbar (Asosiy sahifa bilan bir xil) -->
+    <header class="store-navbar">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'shop:product_list' %}" class="store-brand">
+                    <i class="bi bi-lightning-charge-fill text-primary me-1 fs-3"></i>
+                    Electro<span>Store</span>
+                </a>
+                <a href="{% url 'shop:about' %}" class="jdu-partner-badge text-decoration-none d-none d-md-inline-flex">
+                    <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 22px;">
+                    <span>JDU Project</span>
+                </a>
+            </div>
+
+            <nav class="nav-center-links d-none d-xl-inline-flex">
+                <a href="{% url 'shop:product_list' %}#trending-products" class="nav-center-link active">Katalog</a>
+                <a href="{% url 'shop:about' %}" class="nav-center-link">Biz haqimizda</a>
+                <a href="/api/shop/" class="nav-center-link">REST API</a>
+            </nav>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'shop:cart_detail' %}" class="nav-cart-btn" title="Savatcha">
+                    <i class="bi bi-cart3"></i>
+                    <span class="d-none d-sm-inline">Savatcha</span>
+                    <span class="cart-badge-count">{{ cart_count }}</span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Yorug' / Qorong'i rejim">
+                    <i class="bi bi-sun-fill" id="themeIcon"></i>
+                </button>
+                <a href="{% url 'shop:product_create' %}" class="btn btn-primary nav-btn shadow-sm" style="background: #5b63f5; border: none;">
+                    <i class="bi bi-plus-lg me-1"></i> Mahsulot qo'shish
                 </a>
 
-                <!-- Mahsulot kartasi -->
-                <div class="detail-card p-4 p-md-5">
-                    <div class="row g-5 align-items-center">
-                        
-                        <!-- Rasm qismi -->
-                        <div class="col-md-5">
-                            <div class="product-large-img-box shadow-sm">
-                                {% if product.image %}
-                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-large-img">
-                                {% else %}
-                                    <div class="text-center text-muted">
-                                        <i class="bi bi-image display-1 text-slate-300"></i>
-                                        <p class="small mt-2">Rasm mavjud emas</p>
-                                    </div>
-                                {% endif %}
-                            </div>
-                        </div>
+                {% if user.is_authenticated %}
+                    <div class="d-flex align-items-center gap-2 ms-2 ps-3 border-start">
+                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill" style="font-size: 0.88rem;">
+                            <i class="bi bi-person-fill text-primary me-1"></i> {{ user.username }}
+                        </span>
+                        <a href="{% url 'shop:logout' %}" class="btn btn-outline-danger nav-btn">Chiqish</a>
+                    </div>
+                {% else %}
+                    <div class="d-flex align-items-center gap-2 ms-2 ps-3 border-start">
+                        <a href="{% url 'shop:login' %}" class="btn btn-outline-secondary nav-btn">Kirish</a>
+                        <a href="{% url 'shop:register' %}" class="btn btn-outline-primary nav-btn">Ro'yxatdan o'tish</a>
+                    </div>
+                {% endif %}
+            </div>
 
-                        <!-- Ma'lumot qismi -->
-                        <div class="col-md-7">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <span class="badge bg-secondary rounded-pill px-3 py-1">
-                                    ID: {{ product.id }}
-                                </span>
-                                {% if product.category %}
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1">
-                                        <i class="bi bi-folder-fill me-1"></i> {{ product.category.name }}
-                                    </span>
-                                {% endif %}
-                                <span class="url-pill">
-                                    /products/{{ product.id }}/
-                                </span>
-                            </div>
+        </div>
+    </header>
 
-                            <h1 class="fw-bold mb-3 text-slate-900">
-                                {{ product.name }}
-                            </h1>
+    <!-- Flash xabarnomalar -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 shadow-sm mb-2 py-2" role="alert">
+                    <div class="d-flex align-items-center gap-2 small">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
-                            <div class="mb-4">
-                                <div class="text-muted small fw-semibold">Narxi</div>
-                                <div class="price-text">
-                                    {{ product.price|floatformat:0|intcomma }} <span class="fs-5 fw-semibold text-secondary">so'm</span>
-                                </div>
-                            </div>
+    <!-- 2. Mahsulot Batafsil Sahifasi -->
+    <main class="container py-4 py-md-5">
 
-                            <!-- Ombordagi holati -->
-                            <div class="info-box mb-4">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div class="text-muted small fw-semibold">
-                                        <i class="bi bi-boxes text-primary me-1"></i> Ombordagi holati:
-                                    </div>
-                                    <div>
-                                        {% if product.stock > 0 %}
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 rounded-pill px-3 py-2 fw-semibold">
-                                                <i class="bi bi-check-circle-fill me-1"></i> {{ product.stock }} dona mavjud
-                                            </span>
-                                        {% else %}
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-6 rounded-pill px-3 py-2 fw-semibold">
-                                                <i class="bi bi-x-circle-fill me-1"></i> Hozirda mavjud emas
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
+        <!-- Breadcrumb -->
+        <div class="detail-breadcrumb">
+            <a href="{% url 'shop:product_list' %}"><i class="bi bi-house me-1"></i>Katalog</a>
+            <span>/</span>
+            {% if product.category %}
+                <a href="{% url 'shop:product_list' %}?category={{ product.category.id }}#trending-products">{{ product.category.name }}</a>
+                <span>/</span>
+            {% endif %}
+            <span>{{ product.name }}</span>
+        </div>
 
-                            <div class="d-flex align-items-center gap-3 pt-2">
-                                <a href="{% url 'shop:product_list' %}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold">
-                                    <i class="bi bi-arrow-left me-1"></i> Ro'yxatga qaytish
-                                </a>
-                                <a href="/admin/shop/product/{{ product.id }}/change/" class="btn btn-outline-secondary px-3 py-2 rounded-pill fw-semibold" target="_blank">
-                                    <i class="bi bi-pencil me-1"></i> Admin'da tahrirlash
-                                </a>
-                            </div>
+        <!-- Asosiy Karta -->
+        <div class="detail-showcase-card mb-5">
+            <div class="row g-4 g-lg-5 align-items-center">
 
-                        </div>
+                <!-- Chap ustun: Studiya Rasm -->
+                <div class="col-lg-5">
+                    <div class="detail-img-stage">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <i class="bi bi-laptop display-1 text-secondary opacity-50"></i>
+                        {% endif %}
                     </div>
                 </div>
 
+                <!-- O'ng ustun: Ma'lumotlar, Sotilgan soni va Savatchaga qo'shish -->
+                <div class="col-lg-7">
+                    {% if product.category %}
+                        <span class="promo-pill mb-3">
+                            <i class="bi bi-folder-fill"></i> {{ product.category.name }}
+                        </span>
+                    {% endif %}
+
+                    <h1 class="detail-title">{{ product.name }}</h1>
+
+                    <!-- Reyting, Qancha olingan va Ombor holati -->
+                    <div class="detail-stats-row">
+                        <span class="detail-stat-pill">
+                            <i class="bi bi-star-fill text-warning"></i> 4.8 reyting
+                        </span>
+                        <span class="detail-stat-pill">
+                            <i class="bi bi-bag-check-fill text-primary"></i>
+                            <strong>{{ product.sold_count }}</strong> marta sotib olingan
+                        </span>
+                        {% if product.stock > 0 %}
+                            <span class="detail-stat-pill text-success">
+                                <i class="bi bi-check-circle-fill"></i> Omborda {{ product.stock }} dona bor
+                            </span>
+                        {% else %}
+                            <span class="detail-stat-pill text-danger">
+                                <i class="bi bi-x-circle-fill"></i> Hozirda tugagan
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Narx qutisi -->
+                    <div class="detail-price-box">
+                        <div class="small text-uppercase fw-semibold" style="color: #94a3b8; letter-spacing: 0.08em;">Mahsulot narxi</div>
+                        <div class="detail-price-val">
+                            {{ product.price|floatformat:0|intcomma }} <span class="fs-5 fw-semibold opacity-75">so'm</span>
+                        </div>
+                    </div>
+
+                    <!-- Mahsulot haqida batafsil ma'lumot -->
+                    <div class="detail-description-box">
+                        <div class="fw-bold mb-1" style="font-size: 0.9rem; color: #a5b4fc;">Mahsulot haqida ma'lumot:</div>
+                        <p class="mb-0">
+                            {% if product.description %}
+                                {{ product.description }}
+                            {% else %}
+                                {{ product.name }} — ElectroStore do'konidan 100% original va 1 yillik rasmiy kafolat bilan taqdim etiladigan zamonaviy gadjet.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Soni va Savatchaga qo'shish / Sotib olish formasi -->
+                    {% if product.stock > 0 %}
+                        <form method="post" action="{% url 'shop:cart_add' product.id %}" class="d-flex flex-wrap align-items-center gap-3">
+                            {% csrf_token %}
+                            <div class="qty-stepper">
+                                <button type="button" class="qty-btn" onclick="changeDetailQty(-1)" aria-label="Kamaytirish">−</button>
+                                <input type="number" name="quantity" id="detailQty" value="1" min="1" max="{{ product.stock }}" class="qty-input" readonly>
+                                <button type="button" class="qty-btn" onclick="changeDetailQty(1)" aria-label="Oshirish">+</button>
+                            </div>
+
+                            <button type="submit" class="promo-cta-btn border-0" style="padding: 0.85rem 1.8rem; font-size: 0.95rem;">
+                                <i class="bi bi-cart-plus-fill"></i> Savatchaga qo'shish
+                            </button>
+
+                            <button type="submit" name="buy_now" value="1" class="btn btn-outline-primary nav-btn">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Hoziroq sotib olish
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning rounded-4 small mb-0">
+                            Ushbu mahsulot hozircha omborda qolmagan. Tez orada yana keltiriladi.
+                        </div>
+                    {% endif %}
+
+                    <!-- Kafolat va Yetkazish afzalliklari -->
+                    <div class="detail-trust-grid">
+                        <div class="detail-trust-card">
+                            <div class="fw-bold mb-1"><i class="bi bi-shield-check text-primary me-1"></i> 1 Yil Kafolat</div>
+                            Rasmiy servis markazi kafolati bilan
+                        </div>
+                        <div class="detail-trust-card">
+                            <div class="fw-bold mb-1"><i class="bi bi-truck text-success me-1"></i> Bepul Yetkazish</div>
+                            Toshkent bo'ylab 24 soat ichida
+                        </div>
+                        <div class="detail-trust-card">
+                            <div class="fw-bold mb-1"><i class="bi bi-patch-check text-info me-1"></i> 100% Original</div>
+                            Sertifikatlangan va tekshirilgan
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
-    </div>
+
+        <!-- 3. O'xshash Mahsulotlar (Yonga Scroll) -->
+        {% if related_products %}
+            <section class="category-row-block mt-4">
+                <div class="category-row-header">
+                    <h2 class="category-row-title">
+                        O'xshash Mahsulotlar
+                        <span class="category-count-pill">{{ related_products|length }} ta</span>
+                    </h2>
+                    <a href="{% url 'shop:product_list' %}#cat-section-{{ product.category.id }}" class="view-all-link">
+                        Barchasini ko'rish <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="products-row-scroll">
+                    {% for item in related_products %}
+                        <div class="trend-card-col">
+                            <div class="trend-card">
+                                <div class="trend-img-wrap">
+                                    <a href="{% url 'shop:product_detail' item.id %}" class="d-block w-100 h-100">
+                                        {% if item.image %}
+                                            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="trend-img">
+                                        {% else %}
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                                                <i class="bi bi-laptop fs-1 opacity-50"></i>
+                                            </div>
+                                        {% endif %}
+                                    </a>
+                                </div>
+                                <a href="{% url 'shop:product_detail' item.id %}" class="trend-name">{{ item.name }}</a>
+                                <div class="trend-subtitle">{{ item.category.name }} • {{ item.stock }} ta</div>
+                                <div class="card-footer-row">
+                                    <div>
+                                        <div class="trend-price mb-1">{{ item.price|floatformat:0|intcomma }} so'm</div>
+                                        <div class="trend-rating">
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-fill"></i>
+                                            <i class="bi bi-star-half"></i>
+                                            <span class="trend-rating-count">({{ item.sold_count }})</span>
+                                        </div>
+                                    </div>
+                                    <form method="post" action="{% url 'shop:cart_add' item.id %}" class="m-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="quick-cart-btn" title="Savatchaga qo'shish">
+                                            <i class="bi bi-cart-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light border-top py-4 mt-5 text-muted small">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <span class="fw-bold text-dark"><i class="bi bi-lightning-charge-fill text-primary"></i> ElectroStore</span>
+                <span>• © 2026 Barcha huquqlar himoyalangan.</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 18px;">
+                <span>Japan Digital University • <strong>Alimardon</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function changeDetailQty(delta) {
+            const input = document.getElementById('detailQty');
+            if (!input) return;
+            const max = parseInt(input.max) || 99;
+            let val = (parseInt(input.value) || 1) + delta;
+            if (val < 1) val = 1;
+            if (val > max) val = max;
+            input.value = val;
+        }
+
+        (function() {
+            const toggleBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            if (localStorage.getItem('electrostore_theme') === 'light') {
+                document.body.classList.remove('dark-store');
+                if (themeIcon) themeIcon.className = 'bi bi-moon-stars-fill';
+            }
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    const isDark = document.body.classList.toggle('dark-store');
+                    localStorage.setItem('electrostore_theme', isDark ? 'dark' : 'light');
+                    if (themeIcon) themeIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                });
+            }
+        })();
+    </script>
+
 </body>
 </html>

@@ -23,13 +23,13 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     # __str__ natijasi ham obyekt nomi sifatida ko'rinadi
-    list_display = ('id', 'image_preview_small', 'name', 'category', 'price', 'stock', 'is_in_stock')
+    list_display = ('id', 'image_preview_small', 'name', 'category', 'price', 'stock', 'sold_count', 'is_in_stock')
     list_editable = ('price', 'stock')
     list_display_links = ('id', 'name')
     search_fields = ('name',)
     list_filter = ('category', 'stock')
     list_select_related = ('category',)  # Admin ro'yxatida select_related ishlatish
-    fields = ('name', 'category', 'price', 'stock', 'image', 'image_preview_large')
+    fields = ('name', 'category', 'price', 'stock', 'sold_count', 'description', 'image', 'image_preview_large')
     readonly_fields = ('image_preview_large',)
 
     def image_preview_small(self, obj):

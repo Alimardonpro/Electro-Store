@@ -25,4 +25,12 @@ urlpatterns = [
 
     # Static Media va JDU namoyishi sahifasi
     path('about/', views.about_view, name='about'),
+
+    # Savatcha (Shopping Cart) yo'llari
+    path('cart/', views.cart_detail, name='cart_detail'),
+    path('cart/add/<int:id>/', views.cart_add, name='cart_add'),
+    path('cart/update/<int:id>/', views.cart_update, name='cart_update'),
+    path('cart/remove/<int:id>/', views.cart_remove, name='cart_remove'),
+    path('cart/clear/', views.cart_clear, name='cart_clear'),
+    path('cart/checkout/', views.cart_checkout, name='cart_checkout'),
 ]
