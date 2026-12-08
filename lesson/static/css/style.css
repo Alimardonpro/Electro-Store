@@ -1426,3 +1426,164 @@ body.dark-store .about-meta-row {
 body.dark-store .about-meta-row .text-dark {
     color: #f8fafc !important;
 }
+
+/* ==============================================================================
+   7. Light Mode Adaptive Banners (White Background when dark-store is off)
+   ============================================================================== */
+body:not(.dark-store) .nextgen-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f8faff 55%, #eef2ff 100%);
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+body:not(.dark-store) .nextgen-hero::before {
+    background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+}
+
+body:not(.dark-store) .hero-aura {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 70%);
+}
+
+body:not(.dark-store) .hero-eyebrow-pill {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4f46e5;
+}
+
+body:not(.dark-store) .hero-headline {
+    color: #0f172a;
+}
+
+body:not(.dark-store) .hero-headline .accent-gradient {
+    background: linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body:not(.dark-store) .hero-subtext {
+    color: #475569;
+}
+
+body:not(.dark-store) .hero-secondary-btn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+body:not(.dark-store) .hero-secondary-btn:hover {
+    background: #f8fafc;
+    border-color: #6366f1;
+    color: #4f46e5;
+}
+
+body:not(.dark-store) .hero-trust-row {
+    border-top-color: #e2e8f0;
+}
+body:not(.dark-store) .hero-trust-item {
+    color: #334155;
+}
+body:not(.dark-store) .hero-trust-icon {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4f46e5;
+}
+
+body:not(.dark-store) .hero-main-showcase {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.14);
+}
+
+body:not(.dark-store) .hero-float-chip {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+body:not(.dark-store) .hero-float-chip:hover {
+    background: #ffffff;
+    border-color: #6366f1;
+    color: #0f172a;
+}
+body:not(.dark-store) .chip-sub {
+    color: #4f46e5;
+}
+
+body:not(.dark-store) .hero-carousel-controls {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: #e2e8f0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+body:not(.dark-store) .carousel-arrow-btn {
+    color: #475569;
+}
+body:not(.dark-store) .carousel-arrow-btn:hover {
+    color: #4f46e5;
+}
+body:not(.dark-store) .carousel-dot-btn {
+    background: #cbd5e1;
+}
+body:not(.dark-store) .carousel-dot-btn.active {
+    background: #4f46e5;
+}
+
+/* Light Mode Sales Promo Banners (White Background) */
+body:not(.dark-store) .promo-banner {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.09);
+}
+
+body:not(.dark-store) .promo-banner-scrim {
+    background: linear-gradient(90deg, #ffffff 0%, #ffffff 38%, rgba(255, 255, 255, 0.92) 54%, rgba(255, 255, 255, 0.25) 80%, rgba(255, 255, 255, 0) 100%);
+}
+
+body:not(.dark-store) .promo-pill {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4f46e5;
+}
+
+body:not(.dark-store) .promo-title {
+    color: #0f172a;
+}
+body:not(.dark-store) .promo-title span {
+    background: linear-gradient(90deg, #4f46e5 0%, #6366f1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body:not(.dark-store) .promo-desc {
+    color: #475569;
+}
+
+@media (max-width: 991px) {
+    body:not(.dark-store) .promo-banner-scrim {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 100%);
+    }
+}
+
+/* Light Mode /about/ Banners */
+body:not(.dark-store) .about-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+}
+body:not(.dark-store) .about-hero .about-eyebrow {
+    color: #4f46e5;
+}
+body:not(.dark-store) .about-hero .text-white-50 {
+    color: #475569 !important;
+}
+
+body:not(.dark-store) .video-showcase-card {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.08);
+}
+body:not(.dark-store) .video-showcase-card .about-eyebrow {
+    color: #4f46e5;
+}
+body:not(.dark-store) .video-showcase-card .text-white-50 {
+    color: #475569 !important;
+}
