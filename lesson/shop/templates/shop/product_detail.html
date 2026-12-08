@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
 </head>
 <body class="dark-store">
 
@@ -88,15 +88,25 @@
     <!-- 2. Mahsulot Batafsil Sahifasi -->
     <main class="container py-4 py-md-5">
 
-        <!-- Breadcrumb -->
-        <div class="detail-breadcrumb">
-            <a href="{% url 'shop:product_list' %}"><i class="bi bi-house me-1"></i>Katalog</a>
-            <span>/</span>
-            {% if product.category %}
-                <a href="{% url 'shop:product_list' %}?category={{ product.category.id }}#trending-products">{{ product.category.name }}</a>
+        <!-- Orqaga qaytish tugmasi va Breadcrumb -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+            <a href="{% url 'shop:product_list' %}#product-card-{{ product.id }}"
+               onclick="goBackToProduct(event, {{ product.id }})"
+               class="detail-back-btn">
+                <i class="bi bi-arrow-left"></i> Orqaga qaytish
+            </a>
+
+            <div class="detail-breadcrumb mb-0">
+                <a href="{% url 'shop:product_list' %}#product-card-{{ product.id }}" onclick="goBackToProduct(event, {{ product.id }})">
+                    <i class="bi bi-house me-1"></i>Katalog
+                </a>
                 <span>/</span>
-            {% endif %}
-            <span>{{ product.name }}</span>
+                {% if product.category %}
+                    <a href="{% url 'shop:product_list' %}?category={{ product.category.id }}#product-card-{{ product.id }}">{{ product.category.name }}</a>
+                    <span>/</span>
+                {% endif %}
+                <span>{{ product.name }}</span>
+            </div>
         </div>
 
         <!-- Asosiy Karta -->
@@ -282,6 +292,14 @@
     </footer>
 
     <script>
+        function goBackToProduct(event, productId) {
+            if (event) event.preventDefault();
+            const returnUrl = sessionStorage.getItem('electrostore_return_url') || "{% url 'shop:product_list' %}";
+            sessionStorage.setItem('electrostore_restore_pending', '1');
+            sessionStorage.setItem('electrostore_last_product', String(productId));
+            window.location.href = returnUrl + '#product-card-' + productId;
+        }
+
         function changeDetailQty(delta) {
             const input = document.getElementById('detailQty');
             if (!input) return;

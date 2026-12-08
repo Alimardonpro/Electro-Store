@@ -1765,3 +1765,58 @@ body:not(.dark-store) .cart-summary-card {
     border-color: #e2e8f0;
     box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.08);
 }
+
+/* Product Return Highlight & Back Button */
+.trend-card-col {
+    scroll-margin-top: 110px;
+}
+
+@keyframes returnCardPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.85), 0 16px 34px -8px rgba(99, 102, 241, 0.45);
+        border-color: #818cf8;
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.22), 0 18px 38px -8px rgba(99, 102, 241, 0.35);
+        border-color: #6366f1;
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+}
+
+.trend-card.return-highlight {
+    border-color: #818cf8 !important;
+    animation: returnCardPulse 2.2s ease-out forwards;
+}
+
+.detail-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: rgba(99, 102, 241, 0.14);
+    color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    transition: all 0.18s ease;
+}
+.detail-back-btn:hover {
+    background: #5b63f5;
+    color: #ffffff;
+    border-color: #5b63f5;
+    transform: translateX(-2px);
+}
+body:not(.dark-store) .detail-back-btn {
+    background: #f1f5f9;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+body:not(.dark-store) .detail-back-btn:hover {
+    background: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}

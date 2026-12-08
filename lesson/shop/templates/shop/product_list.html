@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
 </head>
 <body class="dark-store">
 
@@ -310,7 +310,7 @@
                         <!-- Sig'magani pastga tushmasdan yonga scroll bo'ladigan qator -->
                         <div id="cat-row-{{ cat.id }}" class="products-row-scroll">
                             {% for product in cat.products.all %}
-                                <div class="trend-card-col">
+                                <div id="product-card-{{ product.id }}" class="trend-card-col" data-product-id="{{ product.id }}">
                                     <div class="trend-card">
                                         <div class="trend-img-wrap">
                                             <button type="button" class="wishlist-btn" onclick="event.preventDefault(); this.classList.toggle('liked'); this.querySelector('i').classList.toggle('bi-heart'); this.querySelector('i').classList.toggle('bi-heart-fill');" title="Saqlash">
@@ -445,6 +445,134 @@
                     }
                 });
             }
+        })();
+
+        // Mahsulotga kirib qaytib chiqqanda aynan o'sha mahsulot va scroll joyiga qaytish
+        (function() {
+            const currentUrl = window.location.pathname + window.location.search;
+            const hashMatch = window.location.hash.match(/^#product-card-(\d+)$/);
+            const hashProductId = hashMatch ? hashMatch[1] : null;
+            const restorePending = sessionStorage.getItem('electrostore_restore_pending') === '1';
+
+            if ('scrollRestoration' in history && (restorePending || hashProductId)) {
+                history.scrollRestoration = 'manual';
+            }
+
+            function saveCatalogState(productId) {
+                const rows = {};
+                document.querySelectorAll('.products-row-scroll').forEach(row => {
+                    if (row.id) rows[row.id] = row.scrollLeft;
+                });
+                sessionStorage.setItem('electrostore_scroll_y', String(window.scrollY));
+                sessionStorage.setItem('electrostore_scroll_rows', JSON.stringify(rows));
+                sessionStorage.setItem('electrostore_last_product', productId ? String(productId) : '');
+                sessionStorage.setItem('electrostore_return_url', currentUrl);
+                sessionStorage.setItem('electrostore_restore_pending', '1');
+            }
+
+            function highlightCard(productId) {
+                if (!productId) return;
+                const col = document.getElementById('product-card-' + productId);
+                if (!col) return;
+                const card = col.querySelector('.trend-card');
+                if (card) {
+                    card.classList.remove('return-highlight');
+                    void card.offsetWidth;
+                    card.classList.add('return-highlight');
+                    setTimeout(() => card.classList.remove('return-highlight'), 2400);
+                }
+            }
+
+            function scrollToCard(productId) {
+                const col = document.getElementById('product-card-' + productId);
+                if (!col) return;
+                const row = col.closest('.products-row-scroll');
+                if (row) {
+                    row.style.scrollBehavior = 'auto';
+                    row.scrollLeft = Math.max(0, col.offsetLeft - (row.clientWidth - col.offsetWidth) / 2);
+                    row.style.scrollBehavior = '';
+                }
+                const rectTop = col.getBoundingClientRect().top + window.scrollY;
+                window.scrollTo({ top: Math.max(0, rectTop - 135), behavior: 'instant' });
+            }
+
+            // Mahsulotga kirganda yoki savatchaga qo'shganda joriy scroll joyini saqlash
+            document.querySelectorAll('.trend-card-col').forEach(col => {
+                const pid = col.dataset.productId;
+                col.querySelectorAll('a[href]').forEach(link => {
+                    link.addEventListener('click', () => saveCatalogState(pid));
+                });
+                col.querySelectorAll('form').forEach(form => {
+                    form.addEventListener('submit', () => saveCatalogState(pid));
+                });
+            });
+
+            // Bosh sahifa (logo) bosilganda tepaga toza qaytish
+            document.querySelectorAll('a.store-brand').forEach(brand => {
+                brand.addEventListener('click', () => {
+                    sessionStorage.removeItem('electrostore_restore_pending');
+                    if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+                });
+            });
+
+            function applyRestore() {
+                const isPending = sessionStorage.getItem('electrostore_restore_pending') === '1';
+                const savedUrl = sessionStorage.getItem('electrostore_return_url');
+                const savedY = parseInt(sessionStorage.getItem('electrostore_scroll_y') || '0', 10);
+                const savedProduct = sessionStorage.getItem('electrostore_last_product');
+                let savedRows = {};
+                try {
+                    savedRows = JSON.parse(sessionStorage.getItem('electrostore_scroll_rows') || '{}');
+                } catch (e) {
+                    savedRows = {};
+                }
+
+                const canRestoreSaved = isPending && savedUrl === currentUrl;
+
+                if (hashProductId) {
+                    if (canRestoreSaved && (!savedProduct || savedProduct === hashProductId)) {
+                        Object.entries(savedRows).forEach(([rowId, left]) => {
+                            const row = document.getElementById(rowId);
+                            if (row) {
+                                row.style.scrollBehavior = 'auto';
+                                row.scrollLeft = left;
+                                row.style.scrollBehavior = '';
+                            }
+                        });
+                        window.scrollTo({ top: savedY, behavior: 'instant' });
+                    } else {
+                        scrollToCard(hashProductId);
+                    }
+                    highlightCard(hashProductId);
+                    sessionStorage.removeItem('electrostore_restore_pending');
+                } else if (canRestoreSaved && !window.location.hash) {
+                    Object.entries(savedRows).forEach(([rowId, left]) => {
+                        const row = document.getElementById(rowId);
+                        if (row) {
+                            row.style.scrollBehavior = 'auto';
+                            row.scrollLeft = left;
+                            row.style.scrollBehavior = '';
+                        }
+                    });
+                    window.scrollTo({ top: savedY, behavior: 'instant' });
+                    highlightCard(savedProduct);
+                    sessionStorage.removeItem('electrostore_restore_pending');
+                }
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                requestAnimationFrame(applyRestore);
+            });
+
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    const lastPid = sessionStorage.getItem('electrostore_last_product') || hashProductId;
+                    if (sessionStorage.getItem('electrostore_restore_pending') === '1') {
+                        highlightCard(lastPid);
+                        sessionStorage.removeItem('electrostore_restore_pending');
+                    }
+                }
+            });
         })();
     </script>
 

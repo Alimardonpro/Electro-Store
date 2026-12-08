@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=13">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
 </head>
 <body class="dark-store">
 
@@ -48,7 +48,7 @@
                 <button type="button" class="theme-toggle-btn" id="themeToggle" title="Yorug' / Qorong'i rejim">
                     <i class="bi bi-sun-fill" id="themeIcon"></i>
                 </button>
-                <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary nav-btn">
+                <a href="{% url 'shop:product_list' %}" onclick="goBackFromCart(event)" class="btn btn-outline-secondary nav-btn">
                     <i class="bi bi-arrow-left me-1"></i> Katalogga
                 </a>
             </div>
@@ -213,6 +213,16 @@
     </footer>
 
     <script>
+        function goBackFromCart(event) {
+            const returnUrl = sessionStorage.getItem('electrostore_return_url');
+            const lastPid = sessionStorage.getItem('electrostore_last_product');
+            if (returnUrl) {
+                if (event) event.preventDefault();
+                sessionStorage.setItem('electrostore_restore_pending', '1');
+                window.location.href = lastPid ? (returnUrl + '#product-card-' + lastPid) : returnUrl;
+            }
+        }
+
         (function() {
             const toggleBtn = document.getElementById('themeToggle');
             const themeIcon = document.getElementById('themeIcon');
