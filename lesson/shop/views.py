@@ -241,16 +241,54 @@ def cart_detail(request):
             'subtotal': subtotal,
         })
 
+    recent_order = request.session.pop('recent_order', None)
+    if recent_order is not None:
+        request.session.modified = True
+
     return render(request, 'shop/cart.html', {
         'cart_items': cart_items,
         'total_price': total_price,
         'total_items': total_items,
+        'recent_order': recent_order,
     })
+
+
+def _fulfill_order_items(request, items_with_qty, mode='cart'):
+    """Tanlangan mahsulotlar buyurtmasini rasmiylashtirish va yetkazish holatini saqlash."""
+    ordered_items = []
+    total_ordered = 0
+    total_price = 0
+
+    for product, requested_qty in items_with_qty:
+        order_qty = min(max(0, int(requested_qty)), product.stock)
+        if order_qty > 0:
+            product.sold_count += order_qty
+            product.stock -= order_qty
+            product.save(update_fields=['sold_count', 'stock'])
+            subtotal = int(product.price * order_qty)
+            total_ordered += order_qty
+            total_price += subtotal
+            ordered_items.append({
+                'name': product.name,
+                'quantity': order_qty,
+                'subtotal': subtotal,
+            })
+
+    if total_ordered > 0:
+        request.session['recent_order'] = {
+            'items': ordered_items,
+            'total_items': total_ordered,
+            'total_price': total_price,
+            'mode': mode,
+        }
+        request.session.modified = True
+
+    return total_ordered
 
 
 def cart_add(request, id):
     """
-    Mahsulotni savatchaga qo'shish (tanlangan soni bilan).
+    Mahsulotni savatchaga qo'shish yoki darhol sotib olish.
     """
     product = get_object_or_404(Product, id=id)
     if product.stock <= 0:
@@ -266,15 +304,33 @@ def cart_add(request, id):
 
     cart = _get_cart(request)
     key = str(product.id)
+
+    # Darhol sotib olish (Hoziroq sotib olish)
+    if request.POST.get('buy_now') == '1':
+        total_ordered = _fulfill_order_items(request, [(product, qty)], mode='instant')
+        if total_ordered > 0:
+            if key in cart:
+                if product.stock > 0:
+                    cart[key] = min(int(cart[key]), product.stock)
+                else:
+                    del cart[key]
+                request.session['cart'] = cart
+                request.session.modified = True
+            messages.success(
+                request,
+                f"Buyurtma qabul qilindi! '{product.name}' ({total_ordered} dona) yo'lga chiqdi!"
+            )
+        else:
+            messages.warning(request, f"Kechirasiz, '{product.name}' hozircha omborda yetarli emas.")
+        return redirect('shop:cart_detail')
+
+    # Savatchaga qo'shish
     new_qty = min(int(cart.get(key, 0)) + qty, product.stock)
     cart[key] = new_qty
     request.session['cart'] = cart
     request.session.modified = True
 
     messages.success(request, f"'{product.name}' savatchaga qo'shildi ({new_qty} dona).")
-
-    if request.POST.get('buy_now') == '1':
-        return redirect('shop:cart_detail')
     referer = request.META.get('HTTP_REFERER')
     return redirect(referer) if referer else redirect('shop:product_detail', id=product.id)
 
@@ -349,15 +405,8 @@ def cart_checkout(request):
 
     product_ids = [int(pid) for pid in cart.keys()]
     products = Product.objects.filter(id__in=product_ids)
-    total_ordered = 0
-
-    for p in products:
-        qty = min(int(cart.get(str(p.id), 0)), p.stock)
-        if qty > 0:
-            p.sold_count += qty
-            p.stock -= qty
-            p.save(update_fields=['sold_count', 'stock'])
-            total_ordered += qty
+    items_with_qty = [(p, cart.get(str(p.id), 0)) for p in products]
+    total_ordered = _fulfill_order_items(request, items_with_qty, mode='cart')
 
     request.session['cart'] = {}
     request.session.modified = True
@@ -365,7 +414,7 @@ def cart_checkout(request):
     if total_ordered > 0:
         messages.success(
             request,
-            f"Tabriklaymiz! {total_ordered} dona mahsulot uchun buyurtmangiz muvaffaqiyatli rasmiylashtirildi!"
+            f"Tabriklaymiz! {total_ordered} dona mahsulot uchun buyurtmangiz yo'lga chiqdi!"
         )
     else:
         messages.warning(request, "Tanlangan mahsulotlar omborda yetarli emas.")

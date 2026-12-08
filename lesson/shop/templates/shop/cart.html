@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
 </head>
 <body class="dark-store">
 
@@ -84,12 +84,222 @@
                 </p>
             </div>
 
-            {% if cart_items %}
+            {% if recent_order %}
+            <!-- Buyurtma tasdiqlandi: Yuk mashina yo'lga tushgan animatsiyasi -->
+            <div class="delivery-hero-card text-center">
+                <div class="delivery-road-stage">
+                    <div class="delivery-wind w1"></div>
+                    <div class="delivery-wind w2"></div>
+                    <div class="delivery-wind w3"></div>
+                    <div class="delivery-road-lines"></div>
+
+                    <div class="delivery-truck-wrap" aria-hidden="true">
+                        <svg class="delivery-truck-svg" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Headlight beam -->
+                            <polygon class="truck-headlight-beam" points="232,74 260,60 260,96 232,86" fill="url(#headlightGrad)"/>
+                            <defs>
+                                <linearGradient id="headlightGrad" x1="232" y1="80" x2="260" y2="80" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+                                    <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="cargoGrad" x1="16" y1="22" x2="165" y2="88" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#6366f1"/>
+                                    <stop offset="100%" stop-color="#4338ca"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Cargo box -->
+                            <rect x="16" y="22" width="152" height="66" rx="10" fill="url(#cargoGrad)" stroke="#a5b4fc" stroke-width="2.5"/>
+                            <!-- Cargo stripe -->
+                            <rect x="16" y="66" width="152" height="10" fill="#818cf8" fill-opacity="0.35"/>
+                            <!-- Brand badge on truck -->
+                            <text x="92" y="50" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" letter-spacing="0.5">ElectroStore</text>
+                            <text x="92" y="64" text-anchor="middle" fill="#c7d2fe" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.6">EXPRESS DELIVERY</text>
+
+                            <!-- Chassis -->
+                            <rect x="12" y="86" width="222" height="10" rx="5" fill="#1e293b"/>
+
+                            <!-- Truck Cab -->
+                            <path d="M170 40 H206 C214 40 220 45 224 53 L234 72 V88 H170 V40 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                            <!-- Windshield -->
+                            <path d="M178 46 H204 C209 46 213 49 216 54 L222 65 H178 V46 Z" fill="#38bdf8" fill-opacity="0.85"/>
+                            <!-- Headlight -->
+                            <rect x="228" y="72" width="6" height="9" rx="2" fill="#fde047"/>
+                            <!-- Tail light -->
+                            <rect x="12" y="74" width="5" height="9" rx="2" fill="#ef4444"/>
+
+                            <!-- Rear Wheel -->
+                            <g class="truck-wheel">
+                                <circle cx="62" cy="98" r="16" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                                <circle cx="62" cy="98" r="7" fill="#cbd5e1"/>
+                                <line x1="62" y1="84" x2="62" y2="112" stroke="#475569" stroke-width="2.5"/>
+                                <line x1="48" y1="98" x2="76" y2="98" stroke="#475569" stroke-width="2.5"/>
+                            </g>
+
+                            <!-- Front Wheel -->
+                            <g class="truck-wheel">
+                                <circle cx="202" cy="98" r="16" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                                <circle cx="202" cy="98" r="7" fill="#cbd5e1"/>
+                                <line x1="202" y1="84" x2="202" y2="112" stroke="#475569" stroke-width="2.5"/>
+                                <line x1="188" y1="98" x2="216" y2="98" stroke="#475569" stroke-width="2.5"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="promo-pill mb-2">
+                    <i class="bi bi-truck"></i> YETKAZIB BERISH BOSHLANDI
+                </span>
+                <h2 class="display-6 fw-bold mb-2">Mahsulot yo'lda!</h2>
+                <p class="mb-3 mx-auto" style="max-width: 560px; color: #94a3b8;">
+                    Buyurtmangiz muvaffaqiyatli tasdiqlandi. Kuryer yuk mashinasi mahsulotingizni olib manzilingiz tomon yo'lga chiqdi!
+                </p>
+
+                <div class="delivery-steps">
+                    <div class="delivery-step-pill done">
+                        <i class="bi bi-check-circle-fill"></i> Buyurtma qabul qilindi
+                    </div>
+                    <div class="delivery-step-pill active">
+                        <i class="bi bi-truck"></i> Mahsulot yo'lda
+                    </div>
+                    <div class="delivery-step-pill">
+                        <i class="bi bi-geo-alt-fill"></i> Yetkazib berish (24 soat)
+                    </div>
+                </div>
+
+                <div class="delivery-order-summary">
+                    <div class="small fw-bold mb-2 text-uppercase" style="color: #818cf8; letter-spacing: 0.06em;">
+                        Yo'lga chiqqan mahsulotlar ({{ recent_order.total_items }} dona):
+                    </div>
+                    {% for oitem in recent_order.items %}
+                        <div class="d-flex justify-content-between align-items-center py-1 small border-bottom" style="border-color: rgba(148,163,184,0.12) !important;">
+                            <span><strong>{{ oitem.name }}</strong> × {{ oitem.quantity }} dona</span>
+                            <span class="fw-semibold">{{ oitem.subtotal|floatformat:0|intcomma }} so'm</span>
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between align-items-center pt-2 mt-1 fw-bold">
+                        <span>Jami summa:</span>
+                        <span style="color: #818cf8;">{{ recent_order.total_price|floatformat:0|intcomma }} so'm</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'shop:product_list' %}#trending-products" onclick="goBackFromCart(event)" class="promo-cta-btn">
+                    <i class="bi bi-arrow-left"></i> Katalogga qaytish
+                </a>
+            </div>
+        {% endif %}
+
+        {% if cart_items %}
                 <a href="{% url 'shop:cart_clear' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
                     <i class="bi bi-trash3 me-1"></i> Savatchani tozalash
                 </a>
             {% endif %}
         </div>
+
+        {% if recent_order %}
+            <!-- Buyurtma tasdiqlandi: Yuk mashina yo'lga tushgan animatsiyasi -->
+            <div class="delivery-hero-card text-center">
+                <div class="delivery-road-stage">
+                    <div class="delivery-wind w1"></div>
+                    <div class="delivery-wind w2"></div>
+                    <div class="delivery-wind w3"></div>
+                    <div class="delivery-road-lines"></div>
+
+                    <div class="delivery-truck-wrap" aria-hidden="true">
+                        <svg class="delivery-truck-svg" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Headlight beam -->
+                            <polygon class="truck-headlight-beam" points="232,74 260,60 260,96 232,86" fill="url(#headlightGrad)"/>
+                            <defs>
+                                <linearGradient id="headlightGrad" x1="232" y1="80" x2="260" y2="80" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+                                    <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="cargoGrad" x1="16" y1="22" x2="165" y2="88" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#6366f1"/>
+                                    <stop offset="100%" stop-color="#4338ca"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Cargo box -->
+                            <rect x="16" y="22" width="152" height="66" rx="10" fill="url(#cargoGrad)" stroke="#a5b4fc" stroke-width="2.5"/>
+                            <!-- Cargo stripe -->
+                            <rect x="16" y="66" width="152" height="10" fill="#818cf8" fill-opacity="0.35"/>
+                            <!-- Brand badge on truck -->
+                            <text x="92" y="50" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" letter-spacing="0.5">ElectroStore</text>
+                            <text x="92" y="64" text-anchor="middle" fill="#c7d2fe" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.6">EXPRESS DELIVERY</text>
+
+                            <!-- Chassis -->
+                            <rect x="12" y="86" width="222" height="10" rx="5" fill="#1e293b"/>
+
+                            <!-- Truck Cab -->
+                            <path d="M170 40 H206 C214 40 220 45 224 53 L234 72 V88 H170 V40 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                            <!-- Windshield -->
+                            <path d="M178 46 H204 C209 46 213 49 216 54 L222 65 H178 V46 Z" fill="#38bdf8" fill-opacity="0.85"/>
+                            <!-- Headlight -->
+                            <rect x="228" y="72" width="6" height="9" rx="2" fill="#fde047"/>
+                            <!-- Tail light -->
+                            <rect x="12" y="74" width="5" height="9" rx="2" fill="#ef4444"/>
+
+                            <!-- Rear Wheel -->
+                            <g class="truck-wheel">
+                                <circle cx="62" cy="98" r="16" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                                <circle cx="62" cy="98" r="7" fill="#cbd5e1"/>
+                                <line x1="62" y1="84" x2="62" y2="112" stroke="#475569" stroke-width="2.5"/>
+                                <line x1="48" y1="98" x2="76" y2="98" stroke="#475569" stroke-width="2.5"/>
+                            </g>
+
+                            <!-- Front Wheel -->
+                            <g class="truck-wheel">
+                                <circle cx="202" cy="98" r="16" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                                <circle cx="202" cy="98" r="7" fill="#cbd5e1"/>
+                                <line x1="202" y1="84" x2="202" y2="112" stroke="#475569" stroke-width="2.5"/>
+                                <line x1="188" y1="98" x2="216" y2="98" stroke="#475569" stroke-width="2.5"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="promo-pill mb-2">
+                    <i class="bi bi-truck"></i> YETKAZIB BERISH BOSHLANDI
+                </span>
+                <h2 class="display-6 fw-bold mb-2">Mahsulot yo'lda!</h2>
+                <p class="mb-3 mx-auto" style="max-width: 560px; color: #94a3b8;">
+                    Buyurtmangiz muvaffaqiyatli tasdiqlandi. Kuryer yuk mashinasi mahsulotingizni olib manzilingiz tomon yo'lga chiqdi!
+                </p>
+
+                <div class="delivery-steps">
+                    <div class="delivery-step-pill done">
+                        <i class="bi bi-check-circle-fill"></i> Buyurtma qabul qilindi
+                    </div>
+                    <div class="delivery-step-pill active">
+                        <i class="bi bi-truck"></i> Mahsulot yo'lda
+                    </div>
+                    <div class="delivery-step-pill">
+                        <i class="bi bi-geo-alt-fill"></i> Yetkazib berish (24 soat)
+                    </div>
+                </div>
+
+                <div class="delivery-order-summary">
+                    <div class="small fw-bold mb-2 text-uppercase" style="color: #818cf8; letter-spacing: 0.06em;">
+                        Yo'lga chiqqan mahsulotlar ({{ recent_order.total_items }} dona):
+                    </div>
+                    {% for oitem in recent_order.items %}
+                        <div class="d-flex justify-content-between align-items-center py-1 small border-bottom" style="border-color: rgba(148,163,184,0.12) !important;">
+                            <span><strong>{{ oitem.name }}</strong> × {{ oitem.quantity }} dona</span>
+                            <span class="fw-semibold">{{ oitem.subtotal|floatformat:0|intcomma }} so'm</span>
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between align-items-center pt-2 mt-1 fw-bold">
+                        <span>Jami summa:</span>
+                        <span style="color: #818cf8;">{{ recent_order.total_price|floatformat:0|intcomma }} so'm</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'shop:product_list' %}#trending-products" onclick="goBackFromCart(event)" class="promo-cta-btn">
+                    <i class="bi bi-arrow-left"></i> Katalogga qaytish
+                </a>
+            </div>
+        {% endif %}
 
         {% if cart_items %}
             <div class="row g-4">
@@ -180,7 +390,7 @@
                 </div>
 
             </div>
-        {% else %}
+        {% elif not recent_order %}
             <!-- Bo'sh savatcha -->
             <div class="detail-showcase-card text-center py-5">
                 <div class="d-inline-flex p-4 rounded-circle mb-3" style="background: rgba(99,102,241,0.12); color: #818cf8;">
