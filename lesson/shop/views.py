@@ -5,9 +5,11 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.urls import reverse_lazy
+from rest_framework import viewsets
 
 from shop.models import Product, Category
 from shop.forms import ProductForm, UserRegisterForm, UserLoginForm
+from shop.serializers import ProductSerializer
 
 # ==============================================================================
 # 3-hafta — Function-based view (FBV): Ro'yxat
@@ -50,7 +52,9 @@ def product_detail(request, id):
 
 # ==============================================================================
 # 4-topshiriq (Forms) — Formani ko'rsatuvchi va POST orqali qabul qiluvchi View
+# 5-topshiriq — @login_required bilan himoyalangan sahifa
 # ==============================================================================
+@login_required
 def product_create(request):
     """
     Formani ko'rsatish (GET) va qabul qilib saqlash (POST).
@@ -139,7 +143,7 @@ class CustomLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
-        return reverse_lazy('shop:product_list')
+        return self.get_redirect_url() or reverse_lazy('shop:product_list')
 
     def form_valid(self, form):
         messages.success(self.request, f"Xush kelibsiz, {form.get_user().username}! Tizimga muvaffaqiyatli kirdingiz.")
@@ -164,3 +168,14 @@ def about_view(request):
     {% static %} tegi orqali ko'rsatuvchi sahifa.
     """
     return render(request, 'shop/about.html')
+
+
+# ==============================================================================
+# 4-topshiriq (DRF) — ProductViewSet (API)
+# ==============================================================================
+class ProductViewSet(viewsets.ModelViewSet):
+    """
+    Product modeli uchun to'liq CRUD API (GET, POST, PUT, PATCH, DELETE).
+    """
+    queryset = Product.objects.select_related('category').all()
+    serializer_class = ProductSerializer

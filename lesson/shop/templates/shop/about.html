@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JDU & Static Media Taqdimoti</title>
+    <title>Biz haqimizda — ElectroStore × JDU</title>
     <!-- Google Fonts & Bootstrap 5.3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,165 +13,192 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
 </head>
 <body>
 
-    <!-- Header / Navbar -->
-    <header class="custom-navbar py-2 mb-5">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a href="{% url 'shop:product_list' %}" class="d-flex align-items-center text-decoration-none">
-                <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU Logo" class="navbar-logo">
-                <span class="brand-divider"></span>
-                <span class="brand-title">JDU Shop</span>
-            </a>
+    <!-- 1. Minimalist White Navbar (Bosh sahifa bilan bir xil) -->
+    <header class="store-navbar py-2">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'shop:product_list' %}" class="store-brand">
+                    <i class="bi bi-lightning-charge-fill text-primary me-1"></i>
+                    Electro<span>Store</span>
+                </a>
+                <span class="jdu-partner-badge d-none d-md-inline-flex">
+                    <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 16px;">
+                    <span>JDU Project</span>
+                </span>
+            </div>
 
-            <a href="{% url 'shop:product_list' %}" class="btn btn-secondary-custom btn-sm">
-                <i class="bi bi-arrow-left"></i> Asosiy sahifaga qaytish
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Do'konga qaytish
+                </a>
+                <a href="{% url 'shop:product_create' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold" style="background: #5b63f5; border: none;">
+                    <i class="bi bi-plus-lg me-1"></i> Mahsulot qo'shish
+                </a>
+            </div>
+
         </div>
     </header>
 
-    <main class="container mb-5">
-
-        <!-- Sarlavha bloki -->
-        <div class="text-center mb-5">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
-                🎓 Japan Digital University • Django Static Topshirig'i
-            </span>
-            <h1 class="display-6 fw-bold mt-2 mb-3">Static Media & Talaba Portfoliosi</h1>
-            <p class="text-muted mx-auto" style="max-width: 650px;">
-                Ushbu sahifada Django-ning <code>{% templatetag openblock %} static '...' {% templatetag closeblock %}</code> tegi orqali yuklangan rasmlar (JDU logotipi, talaba surati), video fayli hamda maxsus <code>style.css</code> dizayni to'liq namoyish etilgan.
+    <!-- 2. Dark Executive Header -->
+    <section class="about-hero">
+        <div class="container text-center position-relative" style="z-index: 2;">
+            <span class="about-eyebrow">JAPAN DIGITAL UNIVERSITY × ELECTROSTORE</span>
+            <h1 class="display-5 fw-bold mb-3">Loyiha va Jamoa Haqida</h1>
+            <p class="text-white-50 mx-auto mb-0" style="max-width: 600px; font-size: 1rem;">
+                Zamonaviy elektronika va gadjetlarni qulay narxlarda yetkazib beruvchi ElectroStore platformasi Japan Digital University ta'lim dasturi doirasida ishlab chiqilgan.
             </p>
         </div>
+    </section>
 
-        <div class="row g-4">
+    <!-- 3. Asosiy Ma'lumot Kartochkalari (Hech qanday texnik kodlarsiz) -->
+    <main class="container mb-5">
 
-            <!-- 1-Karta: Dasturchi Talaba (Alimardon) -->
+        <div class="row g-4 mb-5">
+
+            <!-- 1-Karta: Loyiha Muallifi -->
             <div class="col-lg-4">
-                <div class="media-feature-card text-center">
+                <div class="about-card text-center">
                     <div class="profile-large-box">
                         <img src="{% static 'images/my_photo.jpg' %}" alt="Alimardon" class="profile-large-img">
-                        <span class="verified-icon" title="Tasdiqlangan talaba">
+                        <span class="verified-icon" title="Tasdiqlangan dasturchi">
                             <i class="bi bi-check-lg"></i>
                         </span>
                     </div>
 
-                    <h3 class="h5 fw-bold mb-1">Alimardon</h3>
-                    <p class="text-muted small mb-3">Japan Digital University (JDU) Talabasi</p>
+                    <h2 class="h5 fw-bold mb-1">Alimardon</h2>
+                    <p class="text-muted small mb-3">Loyiha Muallifi &amp; Full-Stack Dasturchi</p>
 
                     <div class="d-flex justify-content-center gap-2 mb-4">
-                        <span class="badge bg-light text-dark border rounded-pill px-3 py-1 small">
-                            Python / Django
-                        </span>
-                        <span class="badge bg-light text-dark border rounded-pill px-3 py-1 small">
-                            Full-Stack Dev
-                        </span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">Python / Django</span>
+                        <span class="badge bg-light text-dark border rounded-pill px-3 py-1">UI / Frontend</span>
                     </div>
 
-                    <div class="p-3 bg-light rounded-4 text-start small border">
-                        <div class="text-muted fw-semibold mb-1">Topshiriq bajaruvchisi:</div>
-                        <div><strong>Universitet:</strong> Japan Digital University</div>
-                        <div><strong>Loyiha:</strong> Django Online Shop & Media</div>
-                        <div><strong>Fayl:</strong> <code>static/images/my_photo.jpg</code></div>
+                    <div class="about-meta-list text-start mt-auto">
+                        <div class="about-meta-row">
+                            <span class="text-muted">Universitet</span>
+                            <span class="fw-semibold text-dark">JDU</span>
+                        </div>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Yo'nalish</span>
+                            <span class="fw-semibold text-dark">Dasturiy injiniring</span>
+                        </div>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Hudud</span>
+                            <span class="fw-semibold text-dark">Toshkent, O'zbekiston</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 2-Karta: JDU Rasmiy Logotipi va Ma'lumot -->
+            <!-- 2-Karta: Ta'limiy Hamkor (JDU) -->
             <div class="col-lg-4">
-                <div class="media-feature-card text-center">
-                    <div class="p-4 bg-light rounded-4 border mb-4 d-flex align-items-center justify-content-center" style="height: 150px;">
-                        <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU Logo" class="img-fluid" style="max-height: 85px;">
+                <div class="about-card text-center">
+                    <div class="about-logo-box">
+                        <img src="{% static 'images/jdu_logo.svg' %}" alt="Japan Digital University" style="max-height: 76px; max-width: 100%; object-fit: contain;">
                     </div>
 
-                    <h3 class="h5 fw-bold mb-1">Japan Digital University</h3>
-                    <p class="text-muted small mb-3">Yaponiya IT Universiteti</p>
+                    <h2 class="h5 fw-bold mb-1">Japan Digital University</h2>
+                    <p class="text-muted small mb-3">Yaponiya IT Standartlari Universiteti</p>
 
-                    <div class="p-3 bg-light rounded-4 text-start small border mb-4">
-                        <div class="text-muted fw-semibold mb-1">Static logotip haqida:</div>
-                        <div><strong>Fayl formati:</strong> Vektor SVG</div>
-                        <div><strong>Yo'li:</strong> <code>static/images/jdu_logo.svg</code></div>
-                        <div><strong>Ulangan tegi:</strong> <code>&lt;img src="{% templatetag openblock %} static '...' {% templatetag closeblock %}"&gt;</code></div>
+                    <div class="about-meta-list text-start mb-4">
+                        <div class="about-meta-row">
+                            <span class="text-muted">Hamkorlik</span>
+                            <span class="fw-semibold text-dark">O'zbekiston — Yaponiya</span>
+                        </div>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Ta'lim tili</span>
+                            <span class="fw-semibold text-dark">Yapon, O'zbek, Ingliz</span>
+                        </div>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Asosiy soha</span>
+                            <span class="fw-semibold text-dark">IT &amp; Raqamli texnologiyalar</span>
+                        </div>
                     </div>
 
-                    <a href="https://jdu.uz" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill w-100 py-2">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Rasmiy jdu.uz sayti
+                    <a href="https://jdu.uz" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill w-100 py-2 fw-semibold mt-auto">
+                        Rasmiy saytga o'tish <i class="bi bi-arrow-up-right ms-1"></i>
                     </a>
                 </div>
             </div>
 
-            <!-- 3-Karta: Texnik Ma'lumotlar -->
+            <!-- 3-Karta: Do'kon Afzalliklari -->
             <div class="col-lg-4">
-                <div class="media-feature-card text-center">
-                    <div class="p-4 bg-primary bg-opacity-10 text-primary rounded-4 mb-4 d-flex align-items-center justify-content-center" style="height: 150px;">
-                        <i class="bi bi-filetype-css display-3"></i>
+                <div class="about-card text-center">
+                    <div class="about-logo-box" style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #c7d2fe;">
+                        <i class="bi bi-shield-check display-4 text-primary"></i>
                     </div>
 
-                    <h3 class="h5 fw-bold mb-1">Maxsus CSS & Stillar</h3>
-                    <p class="text-muted small mb-3">style.css orqali tashqi bezak</p>
+                    <h2 class="h5 fw-bold mb-1">ElectroStore Kafolati</h2>
+                    <p class="text-muted small mb-3">Ishonchli va tezkor xizmat ko'rsatish</p>
 
-                    <div class="p-3 bg-light rounded-4 text-start small border mb-4">
-                        <div class="text-muted fw-semibold mb-1">CSS konfiguratsiyasi:</div>
-                        <div><strong>STATIC_URL:</strong> <code>/static/</code></div>
-                        <div><strong>Fayl:</strong> <code>static/css/style.css</code></div>
-                        <div><strong>Ulash:</strong> <code>{% templatetag openblock %} load static {% templatetag closeblock %}</code></div>
-                    </div>
-
-                    <div class="badge bg-success-subtle text-success border border-success-subtle rounded-pill py-2 px-3 w-100">
-                        <i class="bi bi-check-circle-fill me-1"></i> Barcha static sozlamalar faol
-                    </div>
-                </div>
-            </div>
-
-            <!-- Katta Video Bo'limi -->
-            <div class="col-12 mt-4">
-                <div class="media-feature-card">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <div>
-                            <h3 class="h5 fw-bold mb-0">
-                                <i class="bi bi-play-circle-fill text-danger me-2"></i>Qisqa Video Fayl (&lt;video&gt; tegi)
-                            </h3>
-                            <p class="text-muted small mb-0 mt-1">
-                                Video to'g'ridan-to'g'ri <code>static/videos/intro.mp4</code> faylidan yuklanadi
-                            </p>
+                    <div class="about-meta-list text-start mb-4">
+                        <div class="about-meta-row">
+                            <span class="text-muted">Mahsulot sifati</span>
+                            <span class="fw-semibold text-success">100% Original</span>
                         </div>
-                        <div class="d-flex gap-2">
-                            <span class="badge bg-dark rounded-pill px-3 py-2">MP4 Video</span>
-                            <span class="badge bg-primary rounded-pill px-3 py-2">720p HD</span>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Rasmiy kafolat</span>
+                            <span class="fw-semibold text-dark">12 oygacha</span>
+                        </div>
+                        <div class="about-meta-row">
+                            <span class="text-muted">Yetkazib berish</span>
+                            <span class="fw-semibold text-dark">24 soat ichida</span>
                         </div>
                     </div>
 
-                    <!-- Mac-style Video pleer -->
-                    <div class="mac-video-card" style="max-width: 900px; margin: 0 auto;">
-                        <div class="mac-header">
-                            <span class="mac-dot red"></span>
-                            <span class="mac-dot yellow"></span>
-                            <span class="mac-dot green"></span>
-                            <span class="mac-title"><i class="bi bi-film me-1"></i> static/videos/intro.mp4</span>
-                        </div>
-                        <video controls autoplay muted loop playsinline style="width: 100%; max-height: 480px; object-fit: cover; display: block; background: #000;">
-                            <source src="{% static 'videos/intro.mp4' %}" type="video/mp4">
-                            Brauzeringiz video tegini qo'llab-quvvatlamaydi.
-                        </video>
-                    </div>
-
+                    <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-sm rounded-pill w-100 py-2 fw-semibold mt-auto" style="background: #5b63f5; border: none;">
+                        Mahsulotlarni ko'rish <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
             </div>
 
         </div>
 
+        <!-- 4. Video Taqdimot Bo'limi -->
+        <section class="video-showcase-card">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-5">
+                    <span class="about-eyebrow">VIDEO TAQDIMOT</span>
+                    <h2 class="h3 fw-bold mb-3">Yangi Avlod Gadjetlari Bir Joyda</h2>
+                    <p class="text-white-50 small mb-4" style="line-height: 1.7;">
+                        Bizning do'konimizda eng so'nggi smartfonlar, simsiz quloqchinlar, noutbuklar va aqlli soatlar jamlangan. Har bir qurilma rasmiy tekshiruvdan o'tgan va kafolat bilan taqdim etiladi.
+                    </p>
+
+                    <div class="d-flex flex-column gap-2 small text-white-50">
+                        <div><i class="bi bi-check-circle-fill text-primary me-2"></i> Apple, Samsung va yetakchi brendlar</div>
+                        <div><i class="bi bi-check-circle-fill text-primary me-2"></i> Qulay narxlar va tezkor buyurtma</div>
+                        <div><i class="bi bi-check-circle-fill text-primary me-2"></i> Mijozlar uchun doimiy qo'llab-quvvatlash</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="video-frame-clean">
+                        <video controls autoplay muted loop playsinline>
+                            <source src="{% static 'videos/intro.mp4' %}" type="video/mp4">
+                            Brauzeringiz videoni qo'llab-quvvatlamaydi.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-top py-4 text-center text-muted small">
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 24px;">
-                <span>Japan Digital University © 2026. Barcha huquqlar himoyalangan.</span>
-            </div>
+    <footer class="bg-light border-top py-4 text-muted small">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                Dasturchi: <strong>Alimardon</strong>
+                <span class="fw-bold text-dark"><i class="bi bi-lightning-charge-fill text-primary"></i> ElectroStore</span>
+                <span>• © 2026 Barcha huquqlar himoyalangan.</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 18px;">
+                <span>Japan Digital University • <strong>Alimardon</strong></span>
             </div>
         </div>
     </footer>

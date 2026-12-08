@@ -1,0 +1,24 @@
+# Virtual environment
+myvenv/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest cache
+.pytest_cache/
+
+# Logs & local DB backups
+*.log
+*.sqlite3-journal
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+
+# macOS
+.DS_Store

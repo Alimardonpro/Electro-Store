@@ -1,17 +1,19 @@
 /* ==============================================================================
-   ElectroStore — Next-Gen Electronics UI Design System
+   ElectroStore — Clean Next-Gen Electronics Store UI
    ============================================================================== */
 
 :root {
     --primary: #5b63f5;
-    --primary-light: #818cf8;
-    --primary-gradient: linear-gradient(135deg, #7c83fd 0%, #5b63f5 100%);
-    --hero-bg: #050813;
+    --primary-dark: #4338ca;
+    --hero-bg: #03060f;
     --bg-page: #ffffff;
     --text-dark: #0f172a;
     --text-muted: #64748b;
     --border-light: #e5e7eb;
-    --card-radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
@@ -29,6 +31,7 @@ body {
 .store-navbar {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid #f1f5f9;
     position: sticky;
     top: 0;
@@ -40,7 +43,7 @@ body {
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.4px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     text-decoration: none;
 }
@@ -52,51 +55,89 @@ body {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     color: #475569;
-    padding: 0.28rem 0.7rem;
+    padding: 0.3rem 0.75rem;
     border-radius: 50rem;
     font-size: 0.74rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
+    transition: all 0.2s ease;
+}
+.jdu-partner-badge:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
 }
 
 /* ==============================================================================
-   2. Full-Width Futuristic Dark Hero Banner
+   2. Photorealistic Full-Bleed Dark Hero Banner
    ============================================================================== */
 .nextgen-hero {
-    background: radial-gradient(ellipse 70% 80% at 68% 45%, rgba(99, 102, 241, 0.24) 0%, rgba(30, 41, 59, 0.22) 45%, rgba(5, 8, 19, 1) 80%),
-                linear-gradient(135deg, #040711 0%, #090e20 55%, #060914 100%);
+    background-color: #03060f;
     color: #ffffff;
     position: relative;
     overflow: hidden;
-    padding: 3.25rem 0 2.5rem;
-    min-height: 440px;
+    min-height: 450px;
     display: flex;
     align-items: center;
 }
 
-/* Subtle top ambient mist */
-.nextgen-hero::before {
-    content: '';
+/* Full-bleed background slide images positioned cleanly to the right */
+.hero-bg-slides {
     position: absolute;
-    top: -120px;
-    right: 12%;
-    width: 560px;
-    height: 380px;
-    background: radial-gradient(circle, rgba(129, 140, 248, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
+    inset: 0;
+    z-index: 1;
+}
+
+.hero-bg-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+    pointer-events: none;
+}
+.hero-bg-slide.active {
+    opacity: 1;
+}
+
+.hero-bg-slide img {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 68%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Seamless dark gradient blend from left text area into the right studio photo */
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+        linear-gradient(90deg, #03060f 0%, #03060f 34%, rgba(3, 6, 15, 0.88) 48%, rgba(3, 6, 15, 0.25) 72%, rgba(3, 6, 15, 0.15) 100%),
+        linear-gradient(180deg, rgba(3, 6, 15, 0.35) 0%, rgba(3, 6, 15, 0) 25%, rgba(3, 6, 15, 0.7) 100%);
     pointer-events: none;
 }
 
-/* Dark slate floor gradient at the bottom right */
-.hero-pedestal-glow {
+/* Soft violet/blue aura behind content */
+.hero-aura {
     position: absolute;
-    bottom: -40px;
-    right: 0;
-    width: 65%;
-    height: 120px;
-    background: radial-gradient(ellipse at 50% 80%, rgba(30, 41, 59, 0.85) 0%, rgba(5, 8, 19, 0) 75%);
+    top: -80px;
+    left: 28%;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(99, 102, 241, 0) 70%);
+    z-index: 2;
     pointer-events: none;
+}
+
+.hero-content-wrap {
+    position: relative;
+    z-index: 4;
+    padding: 3.5rem 0 3rem;
 }
 
 .hero-eyebrow {
@@ -105,12 +146,12 @@ body {
     letter-spacing: 0.28em;
     text-transform: uppercase;
     color: #94a3b8;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.9rem;
     display: block;
 }
 
 .hero-headline {
-    font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+    font-size: clamp(2.2rem, 4vw, 3.35rem);
     font-weight: 800;
     line-height: 1.07;
     letter-spacing: -0.03em;
@@ -119,7 +160,7 @@ body {
 }
 
 .hero-headline .accent-gradient {
-    background: linear-gradient(90deg, #a5b4fc 0%, #7c83fd 50%, #6366f1 100%);
+    background: linear-gradient(90deg, #a5b4fc 0%, #7c84ff 55%, #6366f1 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     display: block;
@@ -130,36 +171,35 @@ body {
     font-size: 0.98rem;
     line-height: 1.55;
     max-width: 420px;
-    margin-bottom: 1.65rem;
+    margin-bottom: 1.75rem;
 }
 
 .hero-cta-btn {
     background: linear-gradient(135deg, #7c84ff 0%, #5b63f5 100%);
     color: #ffffff;
     font-weight: 600;
-    font-size: 0.9rem;
-    padding: 0.72rem 1.5rem;
+    font-size: 0.92rem;
+    padding: 0.78rem 1.65rem;
     border-radius: 50rem;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     text-decoration: none;
-    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.42);
     transition: all 0.25s ease;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .hero-cta-btn:hover {
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.55);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.58);
 }
 
 .hero-trust-row {
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
-    margin-top: 2.25rem;
-    padding-top: 0.5rem;
+    margin-top: 2.35rem;
 }
 
 .hero-trust-item {
@@ -181,63 +221,50 @@ body {
     justify-content: center;
     color: #a5b4fc;
     font-size: 0.8rem;
+    background: rgba(15, 23, 42, 0.55);
 }
 
 /* Handwritten note top-right */
+.hero-handwriting-wrap {
+    position: absolute;
+    top: 24px;
+    right: 36px;
+    z-index: 4;
+    text-align: center;
+    pointer-events: none;
+}
+
 .hero-handwriting {
     font-family: 'Caveat', cursive;
-    font-size: 1.3rem;
-    color: #cbd5e1;
-    line-height: 1.1;
+    font-size: 1.35rem;
+    color: #e2e8f0;
+    line-height: 1.05;
     transform: rotate(-6deg);
     display: inline-block;
-    text-align: center;
-}
-
-/* Right-side 3D Device Showcase Container */
-.hero-devices-stage {
-    position: relative;
-    min-height: 330px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-
-.hero-slide {
-    display: none;
-    width: 100%;
-    animation: heroFadeIn 0.45s ease;
-}
-.hero-slide.active {
-    display: block;
-}
-
-@keyframes heroFadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 /* Bottom-right Carousel Pill Controls */
 .hero-carousel-controls {
     position: absolute;
-    bottom: 18px;
-    right: 28px;
-    background: rgba(15, 23, 42, 0.75);
+    bottom: 20px;
+    right: 32px;
+    background: rgba(10, 15, 30, 0.82);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 50rem;
-    padding: 0.3rem 0.6rem;
+    padding: 0.35rem 0.65rem;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    z-index: 10;
+    z-index: 5;
 }
 
 .carousel-arrow-btn {
     background: transparent;
     border: none;
-    color: #94a3b8;
-    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-size: 0.9rem;
     cursor: pointer;
     padding: 0 0.25rem;
     line-height: 1;
@@ -258,16 +285,26 @@ body {
     transition: all 0.25s;
 }
 .carousel-dot-btn.active {
-    width: 16px;
+    width: 18px;
     border-radius: 50rem;
     background: #818cf8;
 }
 
+@media (max-width: 991px) {
+    .hero-bg-slide img {
+        width: 100%;
+        opacity: 0.45;
+    }
+    .hero-scrim {
+        background: linear-gradient(180deg, rgba(3, 6, 15, 0.8) 0%, rgba(3, 6, 15, 0.72) 50%, rgba(3, 6, 15, 0.95) 100%);
+    }
+}
+
 /* ==============================================================================
-   3. Circular Category Strip
+   3. Clean Circular Category Strip
    ============================================================================== */
 .category-strip {
-    padding: 2.75rem 0 2rem;
+    padding: 2.5rem 0 1.75rem;
     background: #ffffff;
 }
 
@@ -276,7 +313,7 @@ body {
     justify-content: center;
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 1.75rem;
+    gap: 1.5rem;
 }
 
 .category-circle-item {
@@ -285,7 +322,7 @@ body {
     align-items: center;
     text-decoration: none;
     color: #1e293b;
-    width: 96px;
+    width: 98px;
     transition: transform 0.2s ease;
 }
 
@@ -295,38 +332,36 @@ body {
 }
 
 .category-circle-thumb {
-    width: 84px;
-    height: 84px;
+    width: 82px;
+    height: 82px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.6rem;
     transition: all 0.25s ease;
-    border: 2px solid transparent;
+    border: 2px solid #e2e8f0;
+    background-color: #f8fafc;
     overflow: hidden;
-    position: relative;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .category-circle-item:hover .category-circle-thumb,
 .category-circle-item.active .category-circle-thumb {
-    border-color: #6366f1;
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.16);
+    border-color: #5b63f5;
+    box-shadow: 0 8px 20px rgba(91, 99, 245, 0.22);
 }
-
-.category-circle-thumb.tint-blue { background-color: #eef3fc; }
-.category-circle-thumb.tint-purple { background-color: #f3f0ff; }
-.category-circle-thumb.tint-slate { background-color: #f1f5f9; }
-.category-circle-thumb.tint-mint { background-color: #eefbf3; }
-.category-circle-thumb.tint-amber { background-color: #fef8ec; }
-.category-circle-thumb.tint-rose { background-color: #fdf2f4; }
 
 .category-circle-thumb img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
+    object-fit: cover;
+    display: block;
+}
+
+.category-circle-all {
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    color: #4f46e5;
 }
 
 .category-circle-label {
@@ -340,7 +375,7 @@ body {
    4. Trending Products (6 Cards Per Row on Desktop)
    ============================================================================== */
 .trending-section {
-    padding: 1rem 0 4rem;
+    padding: 0.75rem 0 4.5rem;
     background: #ffffff;
 }
 
@@ -350,7 +385,7 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
 }
 
 .trending-title {
@@ -374,11 +409,11 @@ body {
     text-decoration: underline;
 }
 
-/* 6-Column Responsive Product Grid */
+/* 6-Column Responsive Grid */
 .products-grid-6 {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 @media (max-width: 1279px) {
@@ -400,8 +435,8 @@ body {
 .trend-card {
     background: #ffffff;
     border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 14px;
+    border-radius: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -411,59 +446,62 @@ body {
 
 .trend-card:hover {
     border-color: #c7d2fe;
-    box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.1);
-    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.12);
+    transform: translateY(-4px);
+}
+
+.trend-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f1f5f9;
+    margin-bottom: 0.85rem;
+    display: block;
+}
+
+.trend-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.trend-card:hover .trend-img {
+    transform: scale(1.06);
 }
 
 .wishlist-btn {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 8px;
+    right: 8px;
     width: 28px;
     height: 28px;
     border-radius: 50%;
     border: none;
-    background: transparent;
-    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(4px);
+    color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 3;
     transition: all 0.2s;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 .wishlist-btn:hover,
 .wishlist-btn.liked {
     color: #ef4444;
-    background: #fef2f2;
-}
-
-.trend-img-wrap {
-    height: 148px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.85rem;
-    padding: 6px;
     background: #ffffff;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.trend-img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 6px;
-    transition: transform 0.3s ease;
-}
-.trend-card:hover .trend-img {
-    transform: scale(1.05);
+    transform: scale(1.08);
 }
 
 .trend-name {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: #0f172a;
     text-decoration: none;
@@ -481,14 +519,14 @@ body {
 .trend-subtitle {
     font-size: 0.74rem;
     color: #64748b;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.55rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .trend-price {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 800;
     color: #0f172a;
     margin-bottom: 0.35rem;
@@ -509,32 +547,143 @@ body {
 }
 
 /* ==============================================================================
-   5. About / Media Page Styles (Preserved for /about/)
+   5. About / JDU & Media Showcase Page (Clean Professional Design)
    ============================================================================== */
-.custom-navbar {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #e2e8f0;
+.about-hero {
+    background: linear-gradient(135deg, #050814 0%, #0f172a 60%, #1e1b4b 100%);
+    color: #ffffff;
+    padding: 3.5rem 0;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 3rem;
 }
-.navbar-logo { height: 40px; }
-.brand-divider { width: 1px; height: 22px; background: #cbd5e1; margin: 0 0.7rem; }
-.brand-title { font-weight: 800; color: #0f172a; font-size: 1.1rem; }
-.btn-secondary-custom {
-    background: #fff; border: 1px solid #cbd5e1; color: #334155;
-    font-weight: 600; border-radius: 50rem; padding: 0.45rem 1rem; text-decoration: none;
+
+.about-hero::after {
+    content: '';
+    position: absolute;
+    top: -90px;
+    right: 10%;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(99, 102, 241, 0) 70%);
+    pointer-events: none;
 }
-.media-feature-card {
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.15rem;
-    padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); height: 100%;
+
+.about-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a5b4fc;
+    margin-bottom: 0.75rem;
+    display: inline-block;
 }
-.profile-large-box { width: 140px; height: 140px; margin: 0 auto 1rem; position: relative; }
-.profile-large-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 8px 20px rgba(79,70,229,0.2); }
+
+.about-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+}
+
+.about-card:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 16px 32px -10px rgba(15, 23, 42, 0.1);
+    transform: translateY(-3px);
+}
+
+.profile-large-box {
+    width: 118px;
+    height: 118px;
+    margin: 0 auto 1.15rem;
+    position: relative;
+}
+
+.profile-large-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.22);
+}
+
 .verified-icon {
-    position: absolute; bottom: 5px; right: 5px; background: #4f46e5; color: #fff;
-    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: #5b63f5;
+    color: #ffffff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid #ffffff;
+    font-size: 0.8rem;
 }
-.mac-video-card { background: #090d16; border-radius: 1rem; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); }
-.mac-header { background: #1e293b; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.4rem; }
-.mac-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.mac-dot.red { background: #ef4444; } .mac-dot.yellow { background: #f59e0b; } .mac-dot.green { background: #10b981; }
-.mac-title { margin-left: 0.5rem; font-size: 0.75rem; color: #94a3b8; font-family: monospace; }
+
+.about-logo-box {
+    height: 118px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.about-meta-list {
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.about-meta-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed #e2e8f0;
+}
+.about-meta-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.about-meta-row:first-child {
+    padding-top: 0;
+}
+
+.video-showcase-card {
+    background: #060914;
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 2.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 48px -15px rgba(15, 23, 42, 0.35);
+}
+
+.video-frame-clean {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #000000;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+}
+
+.video-frame-clean video {
+    width: 100%;
+    max-height: 440px;
+    object-fit: cover;
+    display: block;
+}

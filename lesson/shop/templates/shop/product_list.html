@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ElectroStore — Next-Gen Elektronika Do'koni</title>
-    <!-- Google Fonts (Plus Jakarta Sans & Caveat for handwritten note) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
                     <i class="bi bi-lightning-charge-fill text-primary me-1"></i>
                     Electro<span>Store</span>
                 </a>
-                <a href="{% url 'shop:about' %}" class="jdu-partner-badge text-decoration-none d-none d-md-inline-flex" title="JDU va Static sahifasi">
+                <a href="{% url 'shop:about' %}" class="jdu-partner-badge text-decoration-none d-none d-md-inline-flex" title="JDU va Static Media sahifasi">
                     <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 16px;">
                     <span>JDU Project</span>
                 </a>
@@ -78,14 +78,39 @@
         </div>
     {% endif %}
 
-    <!-- 2. Full-Width Futuristic Dark Hero Banner -->
+    <!-- 2. Photorealistic Full-Width Dark Hero Banner -->
     <section class="nextgen-hero">
-        <div class="hero-pedestal-glow"></div>
-        <div class="container-fluid px-3 px-md-5 position-relative" style="z-index: 2;">
-            <div class="row align-items-center g-4">
-                
-                <!-- Chap ustun: Next Gen Tech matnlari -->
-                <div class="col-lg-5 ps-lg-4">
+        <!-- Real Studio Photos Background Slides -->
+        <div class="hero-bg-slides">
+            <div class="hero-bg-slide active" data-slide="0">
+                <img src="{% static 'images/hero_dark_mac.jpg' %}" alt="Next Gen MacBook Studio">
+            </div>
+            <div class="hero-bg-slide" data-slide="1">
+                <img src="{% static 'images/cat_laptop.jpg' %}" alt="MacBook Neon Studio">
+            </div>
+            <div class="hero-bg-slide" data-slide="2">
+                <img src="{% static 'images/hero_devices_dark.jpg' %}" alt="Flagship Smartphones">
+            </div>
+        </div>
+
+        <!-- Seamless Dark Scrim & Aura -->
+        <div class="hero-scrim"></div>
+        <div class="hero-aura"></div>
+
+        <!-- Top-Right Handwritten Note -->
+        <div class="hero-handwriting-wrap d-none d-md-block">
+            <span class="hero-handwriting">
+                Technology<br>for a Brighter You
+            </span>
+            <svg width="46" height="38" viewBox="0 0 50 44" fill="none" style="display:block; margin-left: 14px; margin-top: 2px;">
+                <path d="M36 4C32 17 22 27 8 31M8 31L16 24M8 31L16 37" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <!-- Left Text Content -->
+        <div class="container-fluid px-3 px-md-5 hero-content-wrap">
+            <div class="row">
+                <div class="col-lg-6 col-xl-5 ps-lg-4">
                     <span class="hero-eyebrow">NEXT GEN TECH</span>
                     <h1 class="hero-headline">
                         Yorqinroq<br>
@@ -100,7 +125,7 @@
                         Katalogni ko'rish <i class="bi bi-arrow-right"></i>
                     </a>
 
-                    <!-- Pastki 3 ta ishonch belgisi -->
+                    <!-- Trust Icons -->
                     <div class="hero-trust-row">
                         <div class="hero-trust-item">
                             <span class="hero-trust-icon"><i class="bi bi-stars"></i></span>
@@ -116,161 +141,10 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- O'ng ustun: Qurilmalar kompozitsiyasi -->
-                <div class="col-lg-7 position-relative">
-                    <!-- Yuqori o'ng burchakdagi yozuv va strelka -->
-                    <div class="d-none d-md-flex flex-column align-items-end position-absolute" style="top: -10px; right: 24px; z-index: 5;">
-                        <span class="hero-handwriting">
-                            Technology<br>for a Brighter You
-                        </span>
-                        <svg width="46" height="40" viewBox="0 0 50 44" fill="none" style="margin-right: 32px; margin-top: 2px;">
-                            <path d="M38 4C34 18 22 28 8 31M8 31L16 24M8 31L16 37" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-
-                    <div class="hero-devices-stage">
-                        
-                        <!-- SLIDE 1: Laptop + Earbuds + Violet Phone + Smartwatch -->
-                        <div class="hero-slide active" data-slide="0">
-                            <svg viewBox="0 0 760 360" class="w-100" style="max-height: 350px; filter: drop-shadow(0 25px 35px rgba(0,0,0,0.65));" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <linearGradient id="screenGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#0a1026"/>
-                                        <stop offset="45%" stop-color="#2e3192"/>
-                                        <stop offset="80%" stop-color="#6366f1"/>
-                                        <stop offset="100%" stop-color="#111827"/>
-                                    </linearGradient>
-                                    <linearGradient id="waveBlue" x1="0%" y1="100%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.9"/>
-                                        <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.85"/>
-                                        <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.95"/>
-                                    </linearGradient>
-                                    <linearGradient id="metalBody" x1="0%" y1="0%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#334155"/>
-                                        <stop offset="50%" stop-color="#64748b"/>
-                                        <stop offset="100%" stop-color="#1e293b"/>
-                                    </linearGradient>
-                                    <linearGradient id="violetPhone" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#c4b5fd"/>
-                                        <stop offset="50%" stop-color="#7c3aed"/>
-                                        <stop offset="100%" stop-color="#312e81"/>
-                                    </linearGradient>
-                                    <linearGradient id="slateRock" x1="0%" y1="0%" x2="0%" y2="100%">
-                                        <stop offset="0%" stop-color="#1e293b"/>
-                                        <stop offset="40%" stop-color="#0f172a"/>
-                                        <stop offset="100%" stop-color="#050813"/>
-                                    </linearGradient>
-                                </defs>
-
-                                <!-- Obsidian Slate Rock Pedestal -->
-                                <path d="M40 315 Q160 288 340 296 Q560 282 720 318 L750 360 L10 360 Z" fill="url(#slateRock)" opacity="0.95"/>
-                                <path d="M90 312 Q280 294 460 302 Q620 295 700 314" stroke="rgba(148,163,184,0.22)" stroke-width="1.5" fill="none"/>
-
-                                <!-- 1. Sleek Open Laptop -->
-                                <g transform="translate(85, 36)">
-                                    <!-- Outer bezel -->
-                                    <path d="M95 16 L392 4 Q400 4 400 12 L386 226 L82 232 Z" fill="#0f172a" stroke="#475569" stroke-width="2"/>
-                                    <!-- Display Screen -->
-                                    <path d="M103 24 L388 12 L376 218 L92 224 Z" fill="url(#screenGlow)"/>
-                                    <!-- Abstract silky wave wallpaper -->
-                                    <path d="M100 175 Q180 65 280 120 T380 40 L376 218 L92 224 Z" fill="url(#waveBlue)" opacity="0.75"/>
-                                    <path d="M110 218 Q210 95 310 155 T384 95" stroke="#c7d2fe" stroke-width="2.5" fill="none" opacity="0.5"/>
-                                    <!-- Laptop Base Deck -->
-                                    <path d="M82 232 L386 226 L360 258 L14 260 Z" fill="url(#metalBody)" stroke="#475569" stroke-width="1"/>
-                                    <path d="M14 260 L360 258 L354 266 L20 268 Z" fill="#1e293b"/>
-                                    <!-- Keyboard recessed -->
-                                    <path d="M88 237 L345 232 L328 249 L64 251 Z" fill="#090d16" opacity="0.85"/>
-                                    <!-- Trackpad -->
-                                    <path d="M150 252 L245 251 L238 258 L142 259 Z" fill="#475569" opacity="0.55"/>
-                                </g>
-
-                                <!-- 2. Matte Black Wireless Earbuds + Case -->
-                                <g transform="translate(425, 196)">
-                                    <!-- Charging Case Open Lid -->
-                                    <ellipse cx="44" cy="24" rx="34" ry="18" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-                                    <ellipse cx="44" cy="24" rx="26" ry="11" fill="#090d16"/>
-                                    <!-- Charging Case Base -->
-                                    <rect x="8" y="34" width="72" height="58" rx="22" fill="#111827" stroke="#334155" stroke-width="1.5"/>
-                                    <ellipse cx="44" cy="36" rx="35" ry="10" fill="#1e293b"/>
-                                    <!-- Left & Right Earbuds peeking out -->
-                                    <circle cx="29" cy="28" r="9" fill="#334155" stroke="#64748b" stroke-width="1"/>
-                                    <circle cx="59" cy="28" r="9" fill="#334155" stroke="#64748b" stroke-width="1"/>
-                                    <rect x="27" y="31" width="4" height="12" rx="2" fill="#475569"/>
-                                    <rect x="57" y="31" width="4" height="12" rx="2" fill="#475569"/>
-                                    <!-- LED dot -->
-                                    <circle cx="44" cy="64" r="2.2" fill="#60a5fa"/>
-                                </g>
-
-                                <!-- 3. Violet/Purple 5G Smartphone -->
-                                <g transform="translate(515, 62)">
-                                    <!-- Front screen phone (slightly behind) -->
-                                    <rect x="0" y="6" width="96" height="205" rx="16" fill="#090d16" stroke="#475569" stroke-width="2"/>
-                                    <rect x="4" y="10" width="88" height="197" rx="13" fill="url(#screenGlow)"/>
-                                    <path d="M4 130 Q48 70 92 140 L92 200 L4 200 Z" fill="url(#waveBlue)" opacity="0.7"/>
-                                    <!-- Rear violet glass phone (front) -->
-                                    <rect x="42" y="0" width="102" height="214" rx="18" fill="url(#violetPhone)" stroke="#ddd6fe" stroke-width="1.5"/>
-                                    <!-- Triple Camera Array -->
-                                    <circle cx="64" cy="26" r="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
-                                    <circle cx="64" cy="26" r="4.5" fill="#090d16"/>
-                                    <circle cx="64" cy="52" r="10" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
-                                    <circle cx="64" cy="52" r="4.5" fill="#090d16"/>
-                                    <circle cx="88" cy="39" r="5" fill="#fef08a" opacity="0.7"/>
-                                    <circle cx="64" cy="78" r="9" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
-                                </g>
-
-                                <!-- 4. Sleek Smartwatch -->
-                                <g transform="translate(652, 138)">
-                                    <!-- Top & Bottom straps -->
-                                    <path d="M18 0 L58 0 L54 32 L22 32 Z" fill="#111827" stroke="#334155" stroke-width="1"/>
-                                    <path d="M22 108 L54 108 L58 148 L18 148 Z" fill="#111827" stroke="#334155" stroke-width="1"/>
-                                    <!-- Watch Metallic Case -->
-                                    <rect x="6" y="28" width="64" height="82" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-                                    <!-- Digital Crown -->
-                                    <rect x="70" y="54" width="6" height="14" rx="2" fill="#475569"/>
-                                    <!-- Watch Display -->
-                                    <rect x="11" y="33" width="54" height="72" rx="14" fill="#040711"/>
-                                    <!-- Glowing Blue Watch Dial -->
-                                    <circle cx="38" cy="69" r="21" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" opacity="0.85"/>
-                                    <circle cx="38" cy="69" r="15" fill="rgba(59,130,246,0.18)" stroke="#818cf8" stroke-width="1.2"/>
-                                    <line x1="38" y1="69" x2="38" y2="55" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-                                    <line x1="38" y1="69" x2="49" y2="69" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
-                                    <circle cx="38" cy="69" r="2.5" fill="#ffffff"/>
-                                </g>
-                            </svg>
-                        </div>
-
-                        <!-- SLIDE 2: Pro Audio & AirPods -->
-                        <div class="hero-slide" data-slide="1">
-                            <div class="d-flex align-items-center justify-content-center gap-4 py-4">
-                                <div class="text-center">
-                                    <div style="width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,0.35), transparent 70%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                        <img src="{% static 'images/hero_banner.jpg' %}" alt="Pro Audio" style="width: 210px; height: 210px; object-fit: cover; border-radius: 50%; border: 3px solid rgba(165,180,252,0.4); box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
-                                    </div>
-                                    <div class="mt-3 text-info fw-semibold small">Studio Sound & Active Noise Cancelling</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SLIDE 3: Flagship Smartphones -->
-                        <div class="hero-slide" data-slide="2">
-                            <div class="d-flex align-items-center justify-content-center gap-4 py-4">
-                                <div class="text-center">
-                                    <div style="width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,0.35), transparent 70%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                        <img src="{% static 'images/cat_laptop.jpg' %}" alt="Flagship Laptops" style="width: 210px; height: 210px; object-fit: cover; border-radius: 50%; border: 3px solid rgba(165,180,252,0.4); box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
-                                    </div>
-                                    <div class="mt-3 text-info fw-semibold small">Ultra-Fast M-Series & 5G Performance</div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
             </div>
         </div>
 
-        <!-- Bottom-right Interactive Slider Controls -->
+        <!-- Bottom-right Slider Controls -->
         <div class="hero-carousel-controls">
             <button type="button" class="carousel-arrow-btn" id="heroPrev" aria-label="Oldingi">&lsaquo;</button>
             <button type="button" class="carousel-dot-btn active" data-target="0" aria-label="1-slayd"></button>
@@ -287,8 +161,8 @@
 
                 <!-- Barchasi -->
                 <a href="{% url 'shop:product_list' %}#trending-products" class="category-circle-item {% if not selected_category %}active{% endif %}">
-                    <div class="category-circle-thumb tint-slate">
-                        <i class="bi bi-grid-fill fs-2 text-primary"></i>
+                    <div class="category-circle-thumb category-circle-all">
+                        <i class="bi bi-grid-fill fs-3"></i>
                     </div>
                     <span class="category-circle-label">Barchasi</span>
                 </a>
@@ -296,19 +170,19 @@
                 <!-- Bazadagi Kategoriyalar -->
                 {% for cat in categories %}
                     <a href="?category={{ cat.id }}#trending-products" class="category-circle-item {% if selected_category == cat.id|stringformat:'s' %}active{% endif %}">
-                        <div class="category-circle-thumb {% cycle 'tint-blue' 'tint-purple' 'tint-mint' 'tint-amber' 'tint-rose' 'tint-slate' %}">
+                        <div class="category-circle-thumb">
                             {% if 'noutbuk' in cat.name|lower or 'macbook' in cat.name|lower %}
-                                <img src="{% static 'images/hero_macbook_dark.jpg' %}" alt="{{ cat.name }}">
+                                <img src="{% static 'images/cat_laptop_clean.jpg' %}" alt="{{ cat.name }}">
                             {% elif 'smartfon' in cat.name|lower %}
                                 <img src="{% static 'images/cat_phone.jpg' %}" alt="{{ cat.name }}">
                             {% elif 'quloqchin' in cat.name|lower or 'airpods' in cat.name|lower %}
-                                <img src="{% static 'images/cat_acc.jpg' %}" alt="{{ cat.name }}">
+                                <img src="{% static 'images/hero_banner.jpg' %}" alt="{{ cat.name }}">
                             {% elif 'soat' in cat.name|lower or 'watch' in cat.name|lower %}
                                 <img src="{% static 'images/cat_watch.jpg' %}" alt="{{ cat.name }}">
                             {% elif 'planshet' in cat.name|lower or 'ipad' in cat.name|lower %}
-                                <img src="{% static 'images/cat_tablet.jpg' %}" alt="{{ cat.name }}" style="border-radius: 50%; object-fit: cover; mix-blend-mode: normal;">
+                                <img src="{% static 'images/cat_tablet.jpg' %}" alt="{{ cat.name }}">
                             {% else %}
-                                <img src="{% static 'images/hero_banner.jpg' %}" alt="{{ cat.name }}">
+                                <img src="{% static 'images/cat_acc.jpg' %}" alt="{{ cat.name }}">
                             {% endif %}
                         </div>
                         <span class="category-circle-label">{{ cat.name|truncatechars:18 }}</span>
@@ -342,19 +216,22 @@
             <div class="products-grid-6">
                 {% for product in products %}
                     <div class="trend-card">
-                        <!-- Wishlist Heart -->
-                        <button type="button" class="wishlist-btn" onclick="this.classList.toggle('liked'); this.querySelector('i').classList.toggle('bi-heart'); this.querySelector('i').classList.toggle('bi-heart-fill');" title="Saqlash">
-                            <i class="bi bi-heart"></i>
-                        </button>
+                        <!-- Uniform Rounded Photo Box -->
+                        <div class="trend-img-wrap">
+                            <button type="button" class="wishlist-btn" onclick="event.preventDefault(); this.classList.toggle('liked'); this.querySelector('i').classList.toggle('bi-heart'); this.querySelector('i').classList.toggle('bi-heart-fill');" title="Saqlash">
+                                <i class="bi bi-heart"></i>
+                            </button>
 
-                        <!-- Product Photo -->
-                        <a href="{% url 'shop:product_detail' product.id %}" class="trend-img-wrap text-decoration-none">
-                            {% if product.image %}
-                                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="trend-img">
-                            {% else %}
-                                <i class="bi bi-laptop fs-1 text-secondary opacity-50"></i>
-                            {% endif %}
-                        </a>
+                            <a href="{% url 'shop:product_detail' product.id %}" class="d-block w-100 h-100">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="trend-img">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                                        <i class="bi bi-laptop fs-1 opacity-50"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                        </div>
 
                         <!-- Product Name -->
                         <a href="{% url 'shop:product_detail' product.id %}" class="trend-name" title="{{ product.name }}">
@@ -363,7 +240,7 @@
 
                         <!-- Subtitle -->
                         <div class="trend-subtitle">
-                            {% if product.category %}{{ product.category.name }}{% else %}Elektronika{% endif %} • {{ product.stock }} ta bor
+                            {% if product.category %}{{ product.category.name }}{% else %}Elektronika{% endif %} • {{ product.stock }} ta
                         </div>
 
                         <!-- Price -->
@@ -412,7 +289,7 @@
     <script>
         // Hero Slider Controls
         (function() {
-            const slides = document.querySelectorAll('.hero-slide');
+            const slides = document.querySelectorAll('.hero-bg-slide');
             const dots = document.querySelectorAll('.carousel-dot-btn');
             const prevBtn = document.getElementById('heroPrev');
             const nextBtn = document.getElementById('heroNext');
