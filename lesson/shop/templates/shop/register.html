@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish - Shop</title>
+    <!-- Google Fonts & Bootstrap 5.3 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            --bg-page: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            padding: 2.25rem 2rem;
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+        }
+        .icon-circle:hover {
+            transform: scale(1.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #334155;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            border-radius: 0.65rem;
+            padding: 0.65rem 0.95rem;
+            border-color: #cbd5e1;
+            font-size: 0.95rem;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .input-group .form-control {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+
+        .toggle-password-btn {
+            border: 1px solid #cbd5e1;
+            border-left: none;
+            background-color: #ffffff;
+            color: #64748b;
+            border-top-right-radius: 0.65rem !important;
+            border-bottom-right-radius: 0.65rem !important;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-password-btn:hover {
+            background-color: #f8fafc;
+            color: #4f46e5;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.65rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+            font-weight: 500;
+        }
+
+        .helptext {
+            display: block;
+            color: #64748b;
+            font-size: 0.775rem;
+            margin-top: 0.35rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                
+                <div class="text-center mb-4">
+                    <a href="{% url 'shop:product_list' %}" class="text-decoration-none text-muted small fw-semibold">
+                        <i class="bi bi-arrow-left"></i> Asosiy sahifaga qaytish
+                    </a>
+                </div>
+
+                <div class="auth-card">
+                    <div class="auth-header text-center">
+                        <div class="icon-circle mb-3">
+                            <!-- Ro'yxatdan o'tish ikonka (User Plus) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                                <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/>
+                            </svg>
+                        </div>
+                        <h2 class="h4 fw-bold mb-1">Ro'yxatdan o'tish</h2>
+                        <p class="mb-0 opacity-75 small">Django UserCreationForm orqali hisob yaratish</p>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+
+                        <!-- Flash xabarnomalar (Messages) -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags|default:'danger' }} rounded-3 small mb-3">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Umumiy xatolar -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                        <span>{{ error }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% for field in form %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label">
+                                        {{ field.label }}
+                                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+
+                                    {% if 'password' in field.name %}
+                                        <div class="input-group">
+                                            {{ field }}
+                                            <button class="btn toggle-password-btn" type="button" tabindex="-1" title="Parolni ko'rsatish/yashirish">
+                                                <!-- Ochiq ko'z -->
+                                                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                                    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                                </svg>
+                                                <!-- Chizilgan ko'z (yopiq) -->
+                                                <svg class="eye-closed d-none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                                    <path d="m10.79 12.912-1.614-1.615a3.5 3.5 0 0 1-4.474-4.474l-2.06-2.06C.938 6.278 0 8 0 8s3 5.5 8 5.5a7 7 0 0 0 2.79-.588M5.21 3.088A7 7 0 0 1 8 2.5c5 0 8 5.5 8 5.5s-.939 1.721-2.641 3.238l-2.062-2.062a3.5 3.5 0 0 0-4.474-4.474z"/>
+                                                    <path d="M5.525 7.646a2.5 2.5 0 0 0 2.829 2.829zm4.95.708-2.829-2.83a2.5 2.5 0 0 1 2.829 2.829zm3.171-4.708-1.061-1.06-11 11 1.06 1.06 11-11z"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        {% if field.name == 'password2' %}
+                                            <div id="password-match-hint" class="small mt-1 d-none"></div>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
+                                    
+                                    {% if field.errors %}
+                                        {% for error in field.errors %}
+                                            <div class="alert alert-danger py-1 px-2 mt-1 mb-0 small rounded-2">
+                                                <i class="bi bi-exclamation-circle-fill me-1"></i> {{ error }}
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                    {% if field.help_text %}
+                                        <span class="helptext">{{ field.help_text|safe }}</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <button type="submit" class="btn btn-primary w-100 mt-3">
+                                <i class="bi bi-person-check-fill me-1"></i> Hisob yaratish
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 pt-3 border-top">
+                            <span class="text-muted small">Allaqachon hisobingiz bormi?</span>
+                            <a href="{% url 'shop:login' %}" class="fw-semibold text-decoration-none ms-1">
+                                Kirish
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <script>
+        // 1. Ko'z tugmasi (Parolni ko'rsatish/yashirish)
+        document.querySelectorAll('.toggle-password-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('input');
+                const eyeOpen = this.querySelector('.eye-open');
+                const eyeClosed = this.querySelector('.eye-closed');
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    eyeOpen.classList.add('d-none');
+                    eyeClosed.classList.remove('d-none');
+                } else {
+                    input.type = 'password';
+                    eyeOpen.classList.remove('d-none');
+                    eyeClosed.classList.add('d-none');
+                }
+            });
+        });
+
+        // 2. Parollarning o'zaro to'g'ri/bir xilligini jonli tekshirish
+        const pass1 = document.querySelector('input[name="password1"]');
+        const pass2 = document.querySelector('input[name="password2"]');
+        const matchHint = document.getElementById('password-match-hint');
+
+        if (pass1 && pass2 && matchHint) {
+            function checkPasswords() {
+                const val1 = pass1.value;
+                const val2 = pass2.value;
+                
+                if (!val2) {
+                    matchHint.classList.add('d-none');
+                    return;
+                }
+                
+                matchHint.classList.remove('d-none');
+                if (val1 === val2) {
+                    matchHint.className = 'small mt-1 text-success fw-semibold';
+                    matchHint.innerHTML = '✓ Parollar bir xil mos keldi';
+                } else {
+                    matchHint.className = 'small mt-1 text-danger fw-semibold';
+                    matchHint.innerHTML = '✗ Parollar bir xil emas, tekshirib ko\'ring';
+                }
+            }
+
+            pass1.addEventListener('input', checkPasswords);
+            pass2.addEventListener('input', checkPasswords);
+        }
+    </script>
+</body>
+</html>

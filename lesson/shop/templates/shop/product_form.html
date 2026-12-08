@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yangi mahsulot qo'shish</title>
+    <!-- Google Fonts & Bootstrap 5.3 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            --bg-page: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            margin-bottom: 1.5rem;
+        }
+        .back-link:hover {
+            color: #4f46e5;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2.25rem 2rem;
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+        }
+        .icon-circle:hover {
+            transform: scale(1.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            border-radius: 0.65rem;
+            border: 1px solid #cbd5e1;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Validatsiya xatoliklari dizayni */
+        .error-message {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .alert-hint {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                
+                <!-- Orqaga qaytish havolasi -->
+                <a href="{% url 'shop:product_list' %}" class="back-link">
+                    <i class="bi bi-arrow-left"></i> Barcha mahsulotlarga qaytish
+                </a>
+
+                <!-- Forma kartasi -->
+                <div class="form-card">
+                    <div class="form-header text-center">
+                        <div class="icon-circle mb-3">
+                            <!-- Mahsulot qo'shish ikonka (Shopping Bag Plus) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM8.5 7.5v2h2a.5.5 0 0 1 0 1h-2v2a.5.5 0 0 1-1 0v-2h-2a.5.5 0 0 1 0-1h2v-2a.5.5 0 0 1 1 0"/>
+                            </svg>
+                        </div>
+                        <h2 class="h3 fw-bold mb-1">Yangi mahsulot qo'shish</h2>
+                        <p class="mb-0 opacity-75 small">Django ModelForm orqali ma'lumotlarni saqlash</p>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+
+                        <!-- Umumiy xatoliklar (agar bo'lsa) -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                        <span>{{ error }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Forma: POST metodi va multipart/form-data (rasm uchun) -->
+                        <form method="post" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+
+                            <!-- 1. Mahsulot nomi -->
+                            <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">
+                                    <i class="bi bi-tag text-primary me-1"></i> {{ form.name.label }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    {% for error in form.name.errors %}
+                                        <div class="error-message">
+                                            <i class="bi bi-exclamation-circle-fill"></i> {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <!-- 3-topshiriq: Kategoriya (ForeignKey) -->
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="bi bi-folder-fill text-primary me-1"></i> {{ form.category.label }}
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    {% for error in form.category.errors %}
+                                        <div class="error-message">
+                                            <i class="bi bi-exclamation-circle-fill"></i> {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <!-- 2. Narxi -->
+                                <div class="col-sm-6">
+                                    <label for="{{ form.price.id_for_label }}" class="form-label">
+                                        <i class="bi bi-currency-dollar text-primary me-1"></i> {{ form.price.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.price }}
+                                    {% if form.price.errors %}
+                                        {% for error in form.price.errors %}
+                                            <div class="error-message">
+                                                <i class="bi bi-exclamation-circle-fill"></i> {{ error }}
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+
+                                <!-- 3. Ombordagi soni -->
+                                <div class="col-sm-6">
+                                    <label for="{{ form.stock.id_for_label }}" class="form-label">
+                                        <i class="bi bi-boxes text-primary me-1"></i> {{ form.stock.label }}
+                                    </label>
+                                    {{ form.stock }}
+                                    {% if form.stock.errors %}
+                                        {% for error in form.stock.errors %}
+                                            <div class="error-message">
+                                                <i class="bi bi-exclamation-circle-fill"></i> {{ error }}
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- 4. Mahsulot rasmi -->
+                            <div class="mb-4">
+                                <label for="{{ form.image.id_for_label }}" class="form-label">
+                                    <i class="bi bi-image text-primary me-1"></i> {{ form.image.label }}
+                                </label>
+                                {{ form.image }}
+                                {% if form.image.errors %}
+                                    {% for error in form.image.errors %}
+                                        <div class="error-message">
+                                            <i class="bi bi-exclamation-circle-fill"></i> {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <!-- Saqlash tugmalari -->
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                <a href="{% url 'shop:product_list' %}" class="btn btn-light border px-4 py-2 rounded-pill fw-semibold">
+                                    Bekor qilish
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold">
+                                    <i class="bi bi-check-lg me-1"></i> Mahsulotni saqlash
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- O'qituvchiga ko'rsatish uchun eslatma -->
+                        <div class="alert-hint mt-4">
+                            <div class="fw-bold mb-1">
+                                <i class="bi bi-info-circle me-1"></i> Darsda o'qituvchiga sinab ko'rsatish:
+                            </div>
+                            <ul class="mb-0 ps-3">
+                                <li><strong>Noto'g'ri holat:</strong> Bo'sh qoldirib yoki narxga manfiy son (masalan, <code>-5000</code>) yozib saqlashni bosing — qizil xatolik xabari chiqadi.</li>
+                                <li><strong>To'g'ri holat:</strong> To'g'ri nom va narx kiriting — ma'lumot saqlanib, yangi mahsulot sahifasiga o'tadi.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
