@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=11">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=12">
 </head>
 <body class="dark-store">
 
@@ -89,133 +89,75 @@
         </div>
     {% endif %}
 
-    <!-- 2. Flagship Interactive Dark Hero Banner -->
+    <!-- 2. Clean Full-Bleed Editorial Hero Banner -->
     <section class="nextgen-hero">
+        <!-- Full-Bleed Studio Background Slides -->
+        <div class="hero-bg-slides">
+            <div class="hero-bg-slide active" data-slide="0">
+                <img src="{% static 'images/hero_dark_mac.jpg' %}" alt="Next Gen MacBook Studio" class="hero-img-dark">
+                <img src="{% static 'images/hero_macbook_dark.jpg' %}" alt="Next Gen MacBook Studio" class="hero-img-light">
+            </div>
+            <div class="hero-bg-slide" data-slide="1">
+                <img src="{% static 'images/hero_devices_dark.jpg' %}" alt="Flagship Smartphones" class="hero-img-dark">
+                <img src="{% static 'images/cat_laptop_clean.jpg' %}" alt="Minimalist Laptop Studio" class="hero-img-light">
+            </div>
+            <div class="hero-bg-slide" data-slide="2">
+                <img src="{% static 'images/cat_laptop.jpg' %}" alt="MacBook Neon Studio" class="hero-img-dark">
+                <img src="{% static 'images/hero_banner.jpg' %}" alt="Studio Headphones" class="hero-img-light">
+            </div>
+        </div>
+
+        <div class="hero-scrim"></div>
         <div class="hero-aura"></div>
 
+        <!-- Left Text Content -->
         <div class="container-fluid px-3 px-md-5 hero-content-wrap">
-            <div class="row align-items-center g-4">
-                
-                <!-- Chap ustun: Asosiy Sotuv Taklifi va Statistikalar -->
-                <div class="col-lg-6 ps-lg-4">
-                    <span class="hero-eyebrow-pill">
-                        <i class="bi bi-stars"></i> NEXT GEN TECH • 2026 KOLLEKSIYA
-                    </span>
+            <div class="row">
+                <div class="col-lg-6 col-xl-5 ps-lg-4">
+                    <span class="hero-eyebrow">NEXT GEN TECH</span>
                     <h1 class="hero-headline">
                         Eng So'nggi<br>
                         Texnologiyalar
-                        <span class="accent-gradient">Shu Yerdan Boshlanadi</span>
+                        <span class="accent-gradient">Shu Yerdan</span>
                     </h1>
                     <p class="hero-subtext">
-                        Apple MacBook, iPhone, AirPods Max, Samsung Galaxy va professional kameralar — 1 yil rasmiy kafolat hamda Toshkent bo'ylab bepul yetkazib berish bilan.
+                        Flagman smartfonlar, noutbuklar va audio texnikalar — 1 yil rasmiy kafolat hamda tezkor yetkazib berish bilan.
                     </p>
 
                     <div class="hero-cta-group">
                         <a href="#trending-products" class="hero-cta-btn">
-                            Xaridni boshlash <i class="bi bi-arrow-right"></i>
+                            Katalogni ko'rish <i class="bi bi-arrow-right"></i>
                         </a>
-                        <a href="{% url 'shop:about' %}" class="hero-secondary-btn">
-                            <i class="bi bi-play-circle text-info"></i> Do'kon haqida
+                        <a href="{% url 'shop:about' %}" class="hero-text-link">
+                            Do'kon haqida <i class="bi bi-chevron-right small"></i>
                         </a>
                     </div>
 
-                    <!-- Ishonch va Statistika ko'rsatkichlari -->
                     <div class="hero-trust-row">
                         <div class="hero-trust-item">
-                            <span class="hero-trust-icon"><i class="bi bi-box-seam"></i></span>
+                            <span class="hero-trust-icon"><i class="bi bi-stars"></i></span>
                             <span>89+ Original Gadjet</span>
                         </div>
                         <div class="hero-trust-item">
                             <span class="hero-trust-icon"><i class="bi bi-shield-check"></i></span>
-                            <span>1 Yil Rasmiy Kafolat</span>
+                            <span>Rasmiy Kafolat</span>
                         </div>
                         <div class="hero-trust-item">
                             <span class="hero-trust-icon"><i class="bi bi-truck"></i></span>
-                            <span>24 Soat Yetkazish</span>
+                            <span>Tezkor Yetkazish</span>
                         </div>
                     </div>
                 </div>
-
-                <!-- O'ng ustun: Interaktiv Vitrin + Suzuvchi Gadjet Kartochkalari -->
-                <div class="col-lg-6 pe-lg-4">
-                    <div class="hero-visual-stage">
-
-                        <!-- Suzuvchi 1-chip: MacBook Pro -->
-                        <a href="#cat-section-3" class="hero-float-chip chip-top-left">
-                            <img src="/media/products/api_apple-macbook-pro-14-inch-space-grey.webp" alt="MacBook Pro" class="chip-thumb">
-                            <div>
-                                <div class="chip-title">MacBook Pro 14</div>
-                                <div class="chip-sub">M3 Pro • Noutbuklar</div>
-                            </div>
-                        </a>
-
-                        <!-- Suzuvchi 2-chip: AirPods Max -->
-                        <a href="#cat-section-2" class="hero-float-chip chip-bottom-left">
-                            <img src="/media/products/api_apple-airpods-max-silver.webp" alt="AirPods Max" class="chip-thumb">
-                            <div>
-                                <div class="chip-title">AirPods Max</div>
-                                <div class="chip-sub">Studio Audio</div>
-                            </div>
-                        </a>
-
-                        <!-- Suzuvchi 3-chip: iPhone 13 Pro -->
-                        <a href="#cat-section-1" class="hero-float-chip chip-top-right">
-                            <img src="/media/products/api_iphone-13-pro.webp" alt="iPhone" class="chip-thumb">
-                            <div>
-                                <div class="chip-title">iPhone Pro Seriya</div>
-                                <div class="chip-sub">Smartfonlar • 5G</div>
-                            </div>
-                        </a>
-
-                        <!-- Asosiy Vitrin Slayder -->
-                        <div class="hero-main-showcase">
-                            <div class="hero-bg-slide active" data-slide="0">
-                                <img src="{% static 'images/hero_dark_mac.jpg' %}" alt="Next Gen MacBook Studio">
-                                <div class="hero-slide-caption">
-                                    <div>
-                                        <span class="badge bg-primary rounded-pill mb-1">Xit Taklif</span>
-                                        <div class="fw-bold text-white fs-5">Apple MacBook &amp; Pro Noutbuklar</div>
-                                    </div>
-                                    <a href="#cat-section-3" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Ko'rish</a>
-                                </div>
-                            </div>
-
-                            <div class="hero-bg-slide" data-slide="1">
-                                <img src="{% static 'images/hero_devices_dark.jpg' %}" alt="Flagship Smartphones">
-                                <div class="hero-slide-caption">
-                                    <div>
-                                        <span class="badge bg-info text-dark rounded-pill mb-1">Flagmanlar</span>
-                                        <div class="fw-bold text-white fs-5">iPhone va Samsung Galaxy Seriyalari</div>
-                                    </div>
-                                    <a href="#cat-section-1" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Ko'rish</a>
-                                </div>
-                            </div>
-
-                            <div class="hero-bg-slide" data-slide="2">
-                                <img src="{% static 'images/cat_laptop.jpg' %}" alt="Neon Tech Setup">
-                                <div class="hero-slide-caption">
-                                    <div>
-                                        <span class="badge bg-warning text-dark rounded-pill mb-1">Kreatorlar uchun</span>
-                                        <div class="fw-bold text-white fs-5">Professional Kameralar va Audio</div>
-                                    </div>
-                                    <a href="#cat-section-8" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold">Ko'rish</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Pastki O'ng Slayder Boshqaruvi -->
-                        <div class="hero-carousel-controls">
-                            <button type="button" class="carousel-arrow-btn" id="heroPrev" aria-label="Oldingi">&lsaquo;</button>
-                            <button type="button" class="carousel-dot-btn active" data-target="0" aria-label="1-slayd"></button>
-                            <button type="button" class="carousel-dot-btn" data-target="1" aria-label="2-slayd"></button>
-                            <button type="button" class="carousel-dot-btn" data-target="2" aria-label="3-slayd"></button>
-                            <button type="button" class="carousel-arrow-btn" id="heroNext" aria-label="Keyingi">&rsaquo;</button>
-                        </div>
-
-                    </div>
-                </div>
-
             </div>
+        </div>
+
+        <!-- Minimalist Bottom-Right Slider Controls -->
+        <div class="hero-carousel-controls">
+            <button type="button" class="carousel-arrow-btn" id="heroPrev" aria-label="Oldingi">&lsaquo;</button>
+            <button type="button" class="carousel-dot-btn active" data-target="0" aria-label="1-slayd"></button>
+            <button type="button" class="carousel-dot-btn" data-target="1" aria-label="2-slayd"></button>
+            <button type="button" class="carousel-dot-btn" data-target="2" aria-label="3-slayd"></button>
+            <button type="button" class="carousel-arrow-btn" id="heroNext" aria-label="Keyingi">&rsaquo;</button>
         </div>
     </section>
 
