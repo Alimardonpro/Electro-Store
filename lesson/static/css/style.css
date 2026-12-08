@@ -6,10 +6,10 @@
     --primary: #5b63f5;
     --primary-dark: #4338ca;
     --hero-bg: #03060f;
-    --bg-page: #f5f0e6;
+    --bg-page: #f5f4f2;
     --text-dark: #0f172a;
     --text-muted: #64748b;
-    --border-light: #e6dfd3;
+    --border-light: #e5e7eb;
 }
 
 * {
@@ -351,7 +351,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
    ============================================================================== */
 .category-strip {
     padding: 2.5rem 0 2rem;
-    background: #f5f0e6;
+    background: #f5f4f2;
 }
 
 .category-strip-grid {
@@ -388,7 +388,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
     justify-content: center;
     margin-bottom: 0.7rem;
     transition: all 0.25s ease;
-    border: 2.5px solid #e6dfd3;
+    border: 2.5px solid #e5e7eb;
     background-color: #ffffff;
     overflow: hidden;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
@@ -436,7 +436,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
    ============================================================================== */
 .trending-section {
     padding: 0.75rem 0 4.5rem;
-    background: #f5f0e6;
+    background: #f5f4f2;
 }
 
 .trending-header {
@@ -696,7 +696,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
 
 .trend-card {
     background: #ffffff;
-    border: 1px solid #e6dfd3;
+    border: 1px solid #e5e7eb;
     border-radius: 14px;
     padding: 12px;
     display: flex;
@@ -704,7 +704,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
     position: relative;
     transition: all 0.25s ease;
     height: 100%;
-    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.07);
 }
 
 .trend-card:hover {
