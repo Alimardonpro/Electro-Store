@@ -16,6 +16,10 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     background-color: var(--bg-page);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -301,19 +305,21 @@ body {
 }
 
 /* ==============================================================================
-   3. Clean Circular Category Strip
+   3. Clean Circular Category Strip (Spacious & Click-to-Section)
    ============================================================================== */
 .category-strip {
-    padding: 2.5rem 0 1.75rem;
+    padding: 2.75rem 0 2.25rem;
     background: #ffffff;
 }
 
 .category-strip-grid {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    max-width: 1180px;
+    margin: 0 auto;
+    gap: 1.75rem 2.25rem;
 }
 
 .category-circle-item {
@@ -322,34 +328,34 @@ body {
     align-items: center;
     text-decoration: none;
     color: #1e293b;
-    width: 98px;
-    transition: transform 0.2s ease;
+    width: 114px;
+    transition: transform 0.22s ease;
 }
 
 .category-circle-item:hover {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
     color: #4f46e5;
 }
 
 .category-circle-thumb {
-    width: 82px;
-    height: 82px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.7rem;
     transition: all 0.25s ease;
-    border: 2px solid #e2e8f0;
+    border: 2.5px solid #e2e8f0;
     background-color: #f8fafc;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 
 .category-circle-item:hover .category-circle-thumb,
 .category-circle-item.active .category-circle-thumb {
     border-color: #5b63f5;
-    box-shadow: 0 8px 20px rgba(91, 99, 245, 0.22);
+    box-shadow: 0 10px 24px rgba(91, 99, 245, 0.25);
 }
 
 .category-circle-thumb img {
@@ -357,6 +363,18 @@ body {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.3s ease;
+}
+
+.category-circle-item:hover .category-circle-thumb img {
+    transform: scale(1.08);
+}
+
+@media (max-width: 991px) {
+    .category-strip-grid {
+        justify-content: center;
+        gap: 1.5rem 2rem;
+    }
 }
 
 .category-circle-all {
@@ -411,7 +429,97 @@ body {
 
 /* Horizontal Scrollable Row per Gadget Category */
 .category-row-block {
-    margin-bottom: 2.5rem;
+    margin-bottom: 3.5rem;
+    scroll-margin-top: 84px;
+}
+
+/* Dedicated Category Banner above each row */
+.category-section-banner {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    min-height: 168px;
+    display: flex;
+    align-items: center;
+    background: #070b19;
+    color: #ffffff;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.28);
+}
+
+.category-section-banner.theme-1 { background: #070b19; }
+.category-section-banner.theme-2 { background: #0f0c24; }
+.category-section-banner.theme-3 { background: #08121f; }
+.category-section-banner.theme-4 { background: #11131f; }
+.category-section-banner.theme-5 { background: #0c141d; }
+.category-section-banner.theme-6 { background: #141020; }
+
+.cat-banner-bg-img {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 52%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 1;
+}
+
+.cat-banner-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, rgba(7, 11, 25, 0.98) 0%, rgba(7, 11, 25, 0.94) 44%, rgba(7, 11, 25, 0.55) 68%, rgba(7, 11, 25, 0.15) 100%);
+    pointer-events: none;
+}
+
+.cat-banner-content {
+    position: relative;
+    z-index: 3;
+    padding: 1.65rem 2.25rem;
+    max-width: 62%;
+}
+
+.cat-banner-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #a5b4fc;
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.cat-banner-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+}
+
+.cat-banner-desc {
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    margin-bottom: 0;
+    line-height: 1.45;
+}
+
+@media (max-width: 767px) {
+    .cat-banner-bg-img {
+        width: 100%;
+        opacity: 0.38;
+    }
+    .cat-banner-scrim {
+        background: linear-gradient(90deg, rgba(7, 11, 25, 0.92) 0%, rgba(7, 11, 25, 0.72) 100%);
+    }
+    .cat-banner-content {
+        max-width: 100%;
+        padding: 1.4rem 1.35rem;
+    }
+    .cat-banner-title {
+        font-size: 1.25rem;
+    }
 }
 
 .category-row-header {
