@@ -67,9 +67,43 @@ def test_product_detail_and_cart_flow(client):
     assert cart_resp.status_code == 200
     assert b"Test iPhone 16" in cart_resp.content
 
-    checkout_resp = client.post(reverse('shop:cart_checkout'))
-    assert checkout_resp.status_code == 302
+    checkout_resp = client.post(reverse('shop:cart_checkout'), follow=True)
+    assert checkout_resp.status_code == 200
+    body = checkout_resp.content.decode('utf-8')
+    assert body.count('id="deliveryFullscreenOverlay"') == 1
+    assert "Mahsulot yo'lda!" in body
+    assert "Savatchangiz hozircha bo'sh" not in body
 
     product.refresh_from_db()
     assert product.sold_count == 12
+    assert product.stock == 3
+
+
+@pytest.mark.django_db
+def test_buy_now_instant_purchase_and_delivery_overlay(client):
+    """Darhol sotib olish tugmasi bosilganda xarid amalga oshishi va to'liq ekranli animatsiya chiqishini tekshirish."""
+    cat = Category.objects.create(name="Noutbuklar")
+    product = Product.objects.create(
+        name="Test MacBook Air",
+        description="Tezkor noutbuk",
+        category=cat,
+        price=Decimal("15000000.00"),
+        stock=4,
+        sold_count=5,
+    )
+
+    resp = client.post(
+        reverse('shop:cart_add', args=[product.id]),
+        {'quantity': 1, 'buy_now': '1'},
+        follow=True,
+    )
+    assert resp.status_code == 200
+    body = resp.content.decode('utf-8')
+    assert body.count('id="deliveryFullscreenOverlay"') == 1
+    assert 'data-mode="instant"' in body
+    assert "Mahsulot yo'lda!" in body
+    assert "Savatchangiz hozircha bo'sh" not in body
+
+    product.refresh_from_db()
+    assert product.sold_count == 6
     assert product.stock == 3

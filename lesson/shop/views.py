@@ -269,6 +269,7 @@ def _fulfill_order_items(request, items_with_qty, mode='cart'):
             total_ordered += order_qty
             total_price += subtotal
             ordered_items.append({
+                'id': product.id,
                 'name': product.name,
                 'quantity': order_qty,
                 'subtotal': subtotal,
@@ -280,6 +281,7 @@ def _fulfill_order_items(request, items_with_qty, mode='cart'):
             'total_items': total_ordered,
             'total_price': total_price,
             'mode': mode,
+            'primary_product_id': ordered_items[0]['id'],
         }
         request.session.modified = True
 
@@ -316,10 +318,6 @@ def cart_add(request, id):
                     del cart[key]
                 request.session['cart'] = cart
                 request.session.modified = True
-            messages.success(
-                request,
-                f"Buyurtma qabul qilindi! '{product.name}' ({total_ordered} dona) yo'lga chiqdi!"
-            )
         else:
             messages.warning(request, f"Kechirasiz, '{product.name}' hozircha omborda yetarli emas.")
         return redirect('shop:cart_detail')
@@ -411,12 +409,7 @@ def cart_checkout(request):
     request.session['cart'] = {}
     request.session.modified = True
 
-    if total_ordered > 0:
-        messages.success(
-            request,
-            f"Tabriklaymiz! {total_ordered} dona mahsulot uchun buyurtmangiz yo'lga chiqdi!"
-        )
-    else:
+    if total_ordered <= 0:
         messages.warning(request, "Tanlangan mahsulotlar omborda yetarli emas.")
 
     return redirect('shop:cart_detail')
