@@ -1149,14 +1149,14 @@ body.dark-store footer .text-dark {
 }
 
 .promo-banner.promo-banner-lg {
-    min-height: 440px;
+    min-height: 430px;
 }
 
 .promo-banner.promo-banner-sm {
-    min-height: 270px;
+    min-height: 300px;
 }
 .promo-banner.promo-banner-sm .promo-banner-content {
-    padding: 1.75rem 2.5rem;
+    padding: 1.85rem 2.5rem;
 }
 .promo-banner.promo-banner-sm .promo-title {
     font-size: clamp(1.3rem, 2.1vw, 1.75rem);
@@ -1169,11 +1169,12 @@ body.dark-store footer .text-dark {
 
 .promo-banner-img {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    right: 0;
+    top: 0;
+    width: 62%;
     height: 100%;
     object-fit: cover;
-    object-position: right 24%;
+    object-position: right 25%;
     z-index: 1;
 }
 
@@ -1181,7 +1182,7 @@ body.dark-store footer .text-dark {
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: linear-gradient(90deg, #070b1a 0%, rgba(7, 11, 26, 0.94) 30%, rgba(7, 11, 26, 0.68) 46%, rgba(7, 11, 26, 0.14) 68%, rgba(7, 11, 26, 0) 100%);
+    background: linear-gradient(90deg, #070b1a 0%, #070b1a 35%, rgba(7, 11, 26, 0.85) 45%, rgba(7, 11, 26, 0.22) 56%, rgba(7, 11, 26, 0) 68%);
     pointer-events: none;
 }
 
@@ -1397,7 +1398,7 @@ body:not(.dark-store) .promo-banner {
 }
 
 body:not(.dark-store) .promo-banner-scrim {
-    background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.94) 30%, rgba(255, 255, 255, 0.72) 46%, rgba(255, 255, 255, 0.14) 68%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(90deg, #ffffff 0%, #ffffff 35%, rgba(255, 255, 255, 0.88) 45%, rgba(255, 255, 255, 0.22) 56%, rgba(255, 255, 255, 0) 68%);
 }
 
 body:not(.dark-store) .promo-pill {
