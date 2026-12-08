@@ -1141,41 +1141,39 @@ body.dark-store footer .text-dark {
     overflow: hidden;
     display: flex;
     align-items: center;
-    background: radial-gradient(ellipse 75% 90% at 75% 50%, rgba(99, 102, 241, 0.24) 0%, rgba(15, 23, 42, 0.5) 48%, #070b1a 85%),
-                linear-gradient(135deg, #070b19 0%, #0e1530 100%);
+    background: #070b1a;
     border: 1px solid rgba(129, 140, 248, 0.22);
     box-shadow: 0 24px 50px -15px rgba(0, 0, 0, 0.6);
-    margin-bottom: 1.5rem;
-    min-height: 235px;
+    margin-bottom: 1.75rem;
+    min-height: 360px;
 }
 
 .promo-banner.promo-banner-lg {
-    min-height: 325px;
+    min-height: 440px;
 }
 
 .promo-banner.promo-banner-sm {
-    min-height: 175px;
+    min-height: 270px;
 }
 .promo-banner.promo-banner-sm .promo-banner-content {
-    padding: 1.5rem 2.25rem;
+    padding: 1.75rem 2.5rem;
 }
 .promo-banner.promo-banner-sm .promo-title {
-    font-size: clamp(1.2rem, 2vw, 1.65rem);
-    margin-bottom: 0.4rem;
+    font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+    margin-bottom: 0.45rem;
 }
 .promo-banner.promo-banner-sm .promo-desc {
-    font-size: 0.86rem;
-    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    margin-bottom: 1.05rem;
 }
 
 .promo-banner-img {
     position: absolute;
-    right: 0;
-    top: 0;
-    width: 60%;
+    inset: 0;
+    width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 22%;
+    object-position: right 24%;
     z-index: 1;
 }
 
@@ -1183,15 +1181,15 @@ body.dark-store footer .text-dark {
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: linear-gradient(90deg, #070b1a 0%, #070b1a 38%, rgba(7, 11, 26, 0.88) 54%, rgba(7, 11, 26, 0.28) 78%, rgba(7, 11, 26, 0.1) 100%);
+    background: linear-gradient(90deg, #070b1a 0%, rgba(7, 11, 26, 0.94) 30%, rgba(7, 11, 26, 0.68) 46%, rgba(7, 11, 26, 0.14) 68%, rgba(7, 11, 26, 0) 100%);
     pointer-events: none;
 }
 
 .promo-banner-content {
     position: relative;
     z-index: 3;
-    padding: 2.25rem 2.75rem;
-    max-width: 56%;
+    padding: 2.5rem 2.75rem;
+    max-width: 48%;
 }
 
 .promo-pill {
@@ -1399,7 +1397,7 @@ body:not(.dark-store) .promo-banner {
 }
 
 body:not(.dark-store) .promo-banner-scrim {
-    background: linear-gradient(90deg, #ffffff 0%, #ffffff 38%, rgba(255, 255, 255, 0.92) 54%, rgba(255, 255, 255, 0.25) 80%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.94) 30%, rgba(255, 255, 255, 0.72) 46%, rgba(255, 255, 255, 0.14) 68%, rgba(255, 255, 255, 0) 100%);
 }
 
 body:not(.dark-store) .promo-pill {
