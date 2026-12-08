@@ -347,9 +347,9 @@ body {
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
-    max-width: 1180px;
+    max-width: 1360px;
     margin: 0 auto;
-    gap: 1.75rem 2.25rem;
+    gap: 1.25rem 1.35rem;
 }
 
 .category-circle-item {
@@ -358,7 +358,7 @@ body {
     align-items: center;
     text-decoration: none;
     color: #1e293b;
-    width: 114px;
+    width: 108px;
     transition: transform 0.22s ease;
 }
 

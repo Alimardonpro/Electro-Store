@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView
+from django.db.models import Prefetch
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.decorators import login_required
@@ -25,7 +26,9 @@ def product_list(request):
     products = Product.objects.select_related('category').all()
     if category_id:
         products = products.filter(category_id=category_id)
-    categories = Category.objects.prefetch_related('products').all()
+    categories = Category.objects.prefetch_related(
+        Prefetch('products', queryset=Product.objects.order_by('-id'))
+    ).all()
     active_category = categories.filter(id=category_id).first() if category_id else None
     display_categories = [active_category] if active_category else categories
     context = {
@@ -102,7 +105,9 @@ class ProductListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         category_id = self.request.GET.get('category', '')
-        categories = Category.objects.prefetch_related('products').all()
+        categories = Category.objects.prefetch_related(
+        Prefetch('products', queryset=Product.objects.order_by('-id'))
+    ).all()
         context['view_type'] = 'Class-based View (ListView)'
         context['categories'] = categories
         context['selected_category'] = str(category_id)
