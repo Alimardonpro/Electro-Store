@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
-from shop.models import Product, Category
+from shop.models import Product, Category, UserProfile
 
 # ==============================================================================
 # Mahsulot formasi
@@ -68,16 +68,25 @@ class UserRegisterForm(UserCreationForm):
     """
     UserCreationForm asosida ro'yxatdan o'tish formasi
     """
+    phone = forms.CharField(
+        max_length=32,
+        required=False,
+        label="Telefon raqamingiz",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '+998 90 123 45 67',
+        }),
+    )
+
     class Meta:
         model = User
         fields = ['username', 'first_name', 'email']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Barcha inputlarga Bootstrap 'form-control' klassini berish
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control'})
-        
+
         self.fields['username'].help_text = "Harflar, raqamlar va @/./+/-/_ belgilaridan iborat bo'lishi mumkin."
         if 'password1' in self.fields:
             self.fields['password1'].help_text = "Kamida 8 ta belgi va raqamlardan iborat bo'lishi kerak."

@@ -1,0 +1,332 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaxsiy Profil — ElectroStore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20">
+</head>
+<body class="dark-store">
+
+    <!-- Navbar -->
+    <header class="store-navbar">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'shop:product_list' %}" class="store-brand">
+                    <i class="bi bi-lightning-charge-fill text-primary me-1 fs-3"></i>
+                    Electro<span>Store</span>
+                </a>
+                <a href="{% url 'shop:about' %}" class="jdu-partner-badge text-decoration-none d-none d-md-inline-flex">
+                    <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 22px;">
+                    <span>JDU Project</span>
+                </a>
+            </div>
+
+            <nav class="nav-center-links d-none d-xl-inline-flex">
+                <a href="{% url 'shop:product_list' %}#trending-products" class="nav-center-link">Katalog</a>
+                <a href="{% url 'shop:profile' %}" class="nav-center-link active">Profil</a>
+                <a href="{% url 'shop:about' %}" class="nav-center-link">Biz haqimizda</a>
+            </nav>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'shop:cart_detail' %}" class="nav-cart-btn" title="Savatcha">
+                    <i class="bi bi-cart3"></i>
+                    <span class="d-none d-sm-inline">Savatcha</span>
+                    <span class="cart-badge-count">{{ cart_count }}</span>
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Yorug' / Qorong'i rejim">
+                    <i class="bi bi-sun-fill" id="themeIcon"></i>
+                </button>
+                <a href="{% url 'shop:logout' %}" class="btn btn-outline-danger nav-btn">Chiqish</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="store-page-shell">
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 shadow-sm mb-3 py-2" role="alert">
+                        <div class="d-flex align-items-center gap-2 small">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Profil Sarlavha Kartasi -->
+            <div class="store-card-surface mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="profile-avatar-lg">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <h1 class="h3 fw-bold mb-1">
+                                {{ user.first_name|default:user.username }}
+                                {% if profile.is_phone_verified and profile.phone %}
+                                    <i class="bi bi-patch-check-fill text-success fs-5 ms-1" title="Tasdiqlangan hisob"></i>
+                                {% endif %}
+                            </h1>
+                            <div class="small store-muted">
+                                @{{ user.username }} • {{ user.email|default:"Email kiritilmagan" }}
+                            </div>
+                            <div class="small mt-1">
+                                <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-2 py-1 me-1">
+                                    <i class="bi bi-bag-check me-1"></i> {{ orders|length }} ta buyurtma
+                                </span>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-2 py-1">
+                                    <i class="bi bi-geo-alt me-1"></i> {{ profile.display_address|truncatechars:42 }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'shop:product_list' %}#trending-products" class="promo-cta-btn">
+                        <i class="bi bi-bag-plus"></i> Xarid qilish
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Chap ustun: Shaxsiy ma'lumotlar, Telefon tasdiqlash va Saqlangan manzil xaritasi -->
+                <div class="col-lg-6">
+                    <div class="store-card-surface h-100">
+                        <h2 class="h5 fw-bold mb-3">
+                            <i class="bi bi-person-gear text-primary me-2"></i>Profil va Manzil Sozlamalari
+                        </h2>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="delivery_type" id="profDeliveryType" value="{{ profile.delivery_type|default:'home' }}">
+                            <input type="hidden" name="pickup_point" id="profPickupInput" value="{{ profile.pickup_point|default:'' }}">
+                            <input type="hidden" name="latitude" id="profLatInput" value="{{ profile.latitude|default_if_none:'41.2995' }}">
+                            <input type="hidden" name="longitude" id="profLngInput" value="{{ profile.longitude|default_if_none:'69.2401' }}">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Ism-familiya</label>
+                                    <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control" placeholder="Ismingiz">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Elektron pochta</label>
+                                    <input type="email" name="email" value="{{ user.email }}" class="form-control" placeholder="email@example.com">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-semibold mb-0">Telefon raqami</label>
+                                    <span id="profPhoneBadge" class="small fw-semibold {% if profile.is_phone_verified and profile.phone %}text-success{% else %}text-warning{% endif %}">
+                                        {% if profile.is_phone_verified and profile.phone %}
+                                            <i class="bi bi-patch-check-fill"></i> Tasdiqlangan
+                                        {% else %}
+                                            Tasdiqlanmagan
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="input-group mb-2">
+                                    <input type="text" name="phone" id="profPhoneInput" value="{{ profile.phone }}" class="form-control" placeholder="+998 90 123 45 67">
+                                    <button type="button" class="btn btn-outline-primary" onclick="sendProfileOtp()">Kodni olish</button>
+                                </div>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="profOtpInput" maxlength="6" class="form-control" placeholder="4 xonali kodni kiriting">
+                                    <button type="button" class="btn btn-outline-success" onclick="verifyProfileOtp()">Tasdiqlash</button>
+                                </div>
+                                <div id="profOtpFeedback" class="alert alert-info py-1 px-2 small mt-2 mb-0 d-none"></div>
+                            </div>
+
+                            <div class="choice-grid-2 mb-3">
+                                <button type="button" class="select-tile-card {% if profile.delivery_type != 'pickup' %}active{% endif %}" id="profTabHome" onclick="setProfDelivery('home')">
+                                    <i class="bi bi-house-fill text-primary"></i>
+                                    <span class="small fw-bold">Uy manzili</span>
+                                </button>
+                                <button type="button" class="select-tile-card {% if profile.delivery_type == 'pickup' %}active{% endif %}" id="profTabPickup" onclick="setProfDelivery('pickup')">
+                                    <i class="bi bi-shop text-primary"></i>
+                                    <span class="small fw-bold">Topshirish punkti</span>
+                                </button>
+                            </div>
+
+                            <div id="profHomeBox" class="mb-3 {% if profile.delivery_type == 'pickup' %}d-none{% endif %}">
+                                <label class="form-label small fw-semibold">Asosiy manzilingiz</label>
+                                <input type="text" name="address_text" id="profAddressInput" value="{{ profile.address_text }}" class="form-control" placeholder="Xaritadan tanlang yoki yozing">
+                            </div>
+
+                            <div id="profPickupBox" class="mb-3 {% if profile.delivery_type != 'pickup' %}d-none{% endif %}">
+                                <label class="form-label small fw-semibold">Tanlangan punkt</label>
+                                <select class="form-select" onchange="selectProfPickup(this)">
+                                    <option value="">Punktni tanlang...</option>
+                                    {% for pt in pickup_points %}
+                                        <option value="{{ pt.name }}" data-lat="{{ pt.lat }}" data-lng="{{ pt.lng }}" {% if profile.pickup_point == pt.name %}selected{% endif %}>
+                                            {{ pt.name }} — {{ pt.address }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div id="profileMap" class="checkout-map-box mb-3" style="height: 230px;"></div>
+
+                            <button type="submit" class="promo-cta-btn border-0 w-100 justify-content-center py-2">
+                                <i class="bi bi-save2"></i> Ma'lumotlarni saqlash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- O'ng ustun: Buyurtmalar tarixi -->
+                <div class="col-lg-6">
+                    <div class="store-card-surface h-100">
+                        <h2 class="h5 fw-bold mb-3">
+                            <i class="bi bi-clock-history text-primary me-2"></i>Buyurtmalar Tarixi
+                        </h2>
+
+                        {% if orders %}
+                            {% for order in orders %}
+                                <div class="order-history-card">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom" style="border-color: rgba(148,163,184,0.16) !important;">
+                                        <div>
+                                            <span class="fw-bold">Buyurtma #{{ order.id }}</span>
+                                            <span class="small store-muted ms-2">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                                        </div>
+                                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1">
+                                            <i class="bi bi-truck me-1"></i> {{ order.status }}
+                                        </span>
+                                    </div>
+
+                                    <div class="small mb-2">
+                                        {% for item in order.items.all %}
+                                            <div class="d-flex justify-content-between py-1">
+                                                <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                                                <span class="fw-semibold">{{ item.subtotal|floatformat:0|intcomma }} so'm</span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="small store-muted pt-2 border-top d-flex justify-content-between flex-wrap gap-2" style="border-color: rgba(148,163,184,0.14) !important;">
+                                        <span><i class="bi bi-geo-alt me-1"></i>{{ order.delivery_address|truncatechars:38 }}</span>
+                                        <span class="fw-bold" style="color: #818cf8;">Jami: {{ order.total_price|floatformat:0|intcomma }} so'm</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-bag-x display-4 store-muted opacity-50"></i>
+                                <p class="mt-3 mb-3 store-muted small">Hozircha sizda rasmiylashtirilgan buyurtmalar yo'q.</p>
+                                <a href="{% url 'shop:product_list' %}#trending-products" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    Katalogdan xarid qilish
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function() {
+            const toggleBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            if (localStorage.getItem('electrostore_theme') === 'light') {
+                document.body.classList.remove('dark-store');
+                if (themeIcon) themeIcon.className = 'bi bi-moon-stars-fill';
+            }
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    const isDark = document.body.classList.toggle('dark-store');
+                    localStorage.setItem('electrostore_theme', isDark ? 'dark' : 'light');
+                    if (themeIcon) themeIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                });
+            }
+        })();
+
+        const pLat = document.getElementById('profLatInput');
+        const pLng = document.getElementById('profLngInput');
+        let pMap = null;
+        let pMarker = null;
+
+        if (typeof L !== 'undefined') {
+            const ilat = parseFloat(pLat.value) || 41.2995;
+            const ilng = parseFloat(pLng.value) || 69.2401;
+            pMap = L.map('profileMap').setView([ilat, ilng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(pMap);
+            pMarker = L.marker([ilat, ilng], { draggable: true }).addTo(pMap);
+
+            pMap.on('click', e => {
+                pMarker.setLatLng(e.latlng);
+                pLat.value = e.latlng.lat.toFixed(6);
+                pLng.value = e.latlng.lng.toFixed(6);
+                if (!document.getElementById('profAddressInput').value.trim()) {
+                    document.getElementById('profAddressInput').value = `Toshkent (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`;
+                }
+            });
+        }
+
+        function setProfDelivery(type) {
+            document.getElementById('profDeliveryType').value = type;
+            document.getElementById('profTabHome').classList.toggle('active', type === 'home');
+            document.getElementById('profTabPickup').classList.toggle('active', type === 'pickup');
+            document.getElementById('profHomeBox').classList.toggle('d-none', type !== 'home');
+            document.getElementById('profPickupBox').classList.toggle('d-none', type !== 'pickup');
+        }
+
+        function selectProfPickup(sel) {
+            const opt = sel.options[sel.selectedIndex];
+            document.getElementById('profPickupInput').value = sel.value;
+            if (opt && opt.dataset.lat && pMap && pMarker) {
+                const lat = parseFloat(opt.dataset.lat), lng = parseFloat(opt.dataset.lng);
+                pLat.value = lat; pLng.value = lng;
+                pMap.setView([lat, lng], 14);
+                pMarker.setLatLng([lat, lng]);
+            }
+        }
+
+        const pCsrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        function sendProfileOtp() {
+            const phone = document.getElementById('profPhoneInput').value.trim();
+            fetch("{% url 'shop:send_phone_code' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': pCsrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ phone })
+            }).then(r => r.json()).then(d => {
+                const box = document.getElementById('profOtpFeedback');
+                box.classList.remove('d-none', 'alert-danger', 'alert-success', 'alert-info');
+                box.classList.add(d.ok ? 'alert-info' : 'alert-danger');
+                box.textContent = d.message || d.error;
+            });
+        }
+
+        function verifyProfileOtp() {
+            const phone = document.getElementById('profPhoneInput').value.trim();
+            const code = document.getElementById('profOtpInput').value.trim();
+            fetch("{% url 'shop:verify_phone_code' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': pCsrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ phone, code })
+            }).then(r => r.json()).then(d => {
+                const box = document.getElementById('profOtpFeedback');
+                box.classList.remove('d-none', 'alert-danger', 'alert-success', 'alert-info');
+                box.classList.add(d.ok ? 'alert-success' : 'alert-danger');
+                box.textContent = d.message || d.error;
+                if (d.ok) {
+                    const b = document.getElementById('profPhoneBadge');
+                    b.className = 'small fw-semibold text-success';
+                    b.innerHTML = '<i class="bi bi-patch-check-fill"></i> Tasdiqlangan';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

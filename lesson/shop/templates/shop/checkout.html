@@ -1,0 +1,471 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyurtmani rasmiylashtirish — ElectroStore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20">
+</head>
+<body class="dark-store">
+
+    <!-- Navbar -->
+    <header class="store-navbar">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'shop:product_list' %}" class="store-brand">
+                    <i class="bi bi-lightning-charge-fill text-primary me-1 fs-3"></i>
+                    Electro<span>Store</span>
+                </a>
+                <a href="{% url 'shop:about' %}" class="jdu-partner-badge text-decoration-none d-none d-md-inline-flex">
+                    <img src="{% static 'images/jdu_logo.svg' %}" alt="JDU" style="height: 22px;">
+                    <span>JDU Project</span>
+                </a>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'shop:profile' %}" class="btn btn-outline-primary nav-btn">
+                    <i class="bi bi-person-circle me-1"></i> {{ user.username }}
+                </a>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" title="Yorug' / Qorong'i rejim">
+                    <i class="bi bi-sun-fill" id="themeIcon"></i>
+                </button>
+                <a href="{% url 'shop:cart_detail' %}" class="btn btn-outline-secondary nav-btn">
+                    <i class="bi bi-arrow-left me-1"></i> Savatchaga
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="store-page-shell">
+        <div class="container">
+            <div class="mb-4">
+                <span class="promo-pill mb-2"><i class="bi bi-shield-check"></i> XAVFSIZ BUYURTMA</span>
+                <h1 class="h2 fw-bold mb-1">Buyurtmani rasmiylashtirish</h1>
+                <p class="small store-muted mb-0">Manzilingizni xaritadan belgilang, telefoningizni tasdiqlang va to'lov usulini tanlang.</p>
+            </div>
+
+            {% if error_msg %}
+                <div class="alert alert-danger rounded-4 py-3 px-4 mb-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <span>{{ error_msg }}</span>
+                </div>
+            {% endif %}
+
+            <form method="post" id="checkoutForm">
+                {% csrf_token %}
+                <input type="hidden" name="delivery_type" id="deliveryTypeInput" value="{{ profile.delivery_type|default:'home' }}">
+                <input type="hidden" name="pickup_point" id="pickupPointInput" value="{{ profile.pickup_point|default:'' }}">
+                <input type="hidden" name="latitude" id="latInput" value="{{ profile.latitude|default_if_none:'41.2995' }}">
+                <input type="hidden" name="longitude" id="lngInput" value="{{ profile.longitude|default_if_none:'69.2401' }}">
+
+                <div class="row g-4">
+                    <!-- Chap ustun: Manzil/Xarita + Telefon tasdiqlash + To'lov usuli -->
+                    <div class="col-lg-8 d-flex flex-column gap-4">
+
+                        <!-- 1-QADAM: Manzil va Xarita -->
+                        <div class="store-card-surface">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <h2 class="h5 fw-bold mb-0">
+                                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>1. Yetkazib berish manzili
+                                </h2>
+                                {% if not profile.has_delivery_location %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                                        Saqlangan manzil yo'q — xaritadan tanlang
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle me-1"></i> Profil manzili yuklandi
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Yetkazish usulini tanlash (Uy manzili vs Punkt) -->
+                            <div class="choice-grid-2 mb-3">
+                                <button type="button" class="select-tile-card {% if profile.delivery_type != 'pickup' %}active{% endif %}" id="tabHome" onclick="setDeliveryType('home')">
+                                    <i class="bi bi-house-door-fill fs-4 text-primary"></i>
+                                    <div>
+                                        <div class="fw-bold small">O'z manzilimga yetkazish</div>
+                                        <div class="store-muted" style="font-size: 0.76rem;">Xaritadan turgan joyingizni belgilang</div>
+                                    </div>
+                                </button>
+                                <button type="button" class="select-tile-card {% if profile.delivery_type == 'pickup' %}active{% endif %}" id="tabPickup" onclick="setDeliveryType('pickup')">
+                                    <i class="bi bi-shop-window fs-4 text-primary"></i>
+                                    <div>
+                                        <div class="fw-bold small">Yetkazib berish punkti</div>
+                                        <div class="store-muted" style="font-size: 0.76rem;">Yaqin filialimizdan olib ketish</div>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <!-- Uy manzili kiritish va GPS -->
+                            <div id="homeAddressFields" class="{% if profile.delivery_type == 'pickup' %}d-none{% endif %} mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label for="addressTextInput" class="form-label small fw-semibold mb-0">
+                                        Aniq manzil (ko'cha, uy, xonadon / mo'ljal)
+                                    </label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="locateUserGPS()">
+                                        <i class="bi bi-crosshair me-1"></i> Turgan joyimni aniqlash
+                                    </button>
+                                </div>
+                                <input type="text"
+                                       name="address_text"
+                                       id="addressTextInput"
+                                       value="{{ profile.address_text }}"
+                                       class="form-control"
+                                       placeholder="Masalan: Chilonzor 9-kvartal, 14-uy, 28-xonadon">
+                                <div class="form-text small mt-1" id="coordsCaption">
+                                    Xaritaga bosing — manzil va koordinata avtomatik belgilanadi.
+                                </div>
+                            </div>
+
+                            <!-- Topshirish punktlari ro'yxati -->
+                            <div id="pickupPointFields" class="{% if profile.delivery_type != 'pickup' %}d-none{% endif %} mb-3">
+                                <label class="form-label small fw-semibold mb-2">Yetkazib berish punktini tanlang:</label>
+                                <div class="choice-grid-2">
+                                    {% for pt in pickup_points %}
+                                        <button type="button"
+                                                class="select-tile-card pickup-tile {% if profile.pickup_point == pt.name %}active{% endif %}"
+                                                data-name="{{ pt.name }}"
+                                                data-lat="{{ pt.lat }}"
+                                                data-lng="{{ pt.lng }}"
+                                                onclick="selectPickupPoint(this)">
+                                            <i class="bi bi-geo-fill text-primary mt-1"></i>
+                                            <div>
+                                                <div class="fw-bold small">{{ pt.name }}</div>
+                                                <div class="store-muted" style="font-size: 0.74rem;">{{ pt.address }}</div>
+                                                <div class="text-success" style="font-size: 0.72rem;">{{ pt.hours }}</div>
+                                            </div>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Interaktiv Xarita -->
+                            <div id="checkoutMap" class="checkout-map-box"></div>
+                        </div>
+
+                        <!-- 2-QADAM: Telefon raqami va Shaxsni tasdiqlash -->
+                        <div class="store-card-surface">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <h2 class="h5 fw-bold mb-0">
+                                    <i class="bi bi-telephone-fill text-primary me-2"></i>2. Telefon raqami va Shaxsni tasdiqlash
+                                </h2>
+                                <span id="phoneVerifiedBadge" class="badge rounded-pill px-3 py-2 {% if profile.is_phone_verified and profile.phone %}bg-success-subtle text-success-emphasis{% else %}bg-secondary-subtle text-secondary-emphasis{% endif %}">
+                                    {% if profile.is_phone_verified and profile.phone %}
+                                        <i class="bi bi-patch-check-fill me-1"></i> Tasdiqlangan
+                                    {% else %}
+                                        <i class="bi bi-shield-exclamation me-1"></i> Tasdiqlanmagan
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label for="phoneInput" class="form-label small fw-semibold">Telefon raqamingiz</label>
+                                    <div class="input-group">
+                                        <input type="text"
+                                               name="phone"
+                                               id="phoneInput"
+                                               value="{{ profile.phone }}"
+                                               class="form-control"
+                                               placeholder="+998 90 123 45 67"
+                                               required>
+                                        <button type="button" class="btn btn-primary" onclick="sendOtpCode()" style="background: #5b63f5; border: none;">
+                                            Kodni olish
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="otpInput" class="form-label small fw-semibold">4 xonali tasdiqlash kodi</label>
+                                    <div class="input-group">
+                                        <input type="text"
+                                               name="otp_code"
+                                               id="otpInput"
+                                               maxlength="6"
+                                               class="form-control"
+                                               placeholder="Masalan: 4829">
+                                        <button type="button" class="btn btn-outline-success" onclick="verifyOtpCode()">
+                                            Tasdiqlash
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="otpFeedbackBox" class="alert alert-info rounded-3 py-2 px-3 small mt-3 mb-0 d-none"></div>
+                        </div>
+
+                        <!-- 3-QADAM: To'lov usuli -->
+                        <div class="store-card-surface">
+                            <h2 class="h5 fw-bold mb-3">
+                                <i class="bi bi-credit-card-fill text-primary me-2"></i>3. To'lov usulini tanlang
+                            </h2>
+
+                            <div class="choice-grid-2">
+                                <label class="select-tile-card active" onclick="highlightPayment(this)">
+                                    <input type="radio" name="payment_method" value="card" checked class="form-check-input mt-1">
+                                    <div>
+                                        <div class="fw-bold small">Bank kartasi</div>
+                                        <div class="store-muted" style="font-size: 0.75rem;">Uzcard, Humo, Visa / Mastercard</div>
+                                    </div>
+                                </label>
+
+                                <label class="select-tile-card" onclick="highlightPayment(this)">
+                                    <input type="radio" name="payment_method" value="click" class="form-check-input mt-1">
+                                    <div>
+                                        <div class="fw-bold small">Click Evolution</div>
+                                        <div class="store-muted" style="font-size: 0.75rem;">Click orqali tezkor to'lov</div>
+                                    </div>
+                                </label>
+
+                                <label class="select-tile-card" onclick="highlightPayment(this)">
+                                    <input type="radio" name="payment_method" value="payme" class="form-check-input mt-1">
+                                    <div>
+                                        <div class="fw-bold small">Payme</div>
+                                        <div class="store-muted" style="font-size: 0.75rem;">Payme ilovasi orqali to'lash</div>
+                                    </div>
+                                </label>
+
+                                <label class="select-tile-card" onclick="highlightPayment(this)">
+                                    <input type="radio" name="payment_method" value="cash" class="form-check-input mt-1">
+                                    <div>
+                                        <div class="fw-bold small">Qabul qilganda naqd / terminal</div>
+                                        <div class="store-muted" style="font-size: 0.75rem;">Kuryer yetkazganda to'laysiz</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- O'ng ustun: Buyurtma Xulosasi -->
+                    <div class="col-lg-4">
+                        <div class="cart-summary-card">
+                            <h2 class="h5 fw-bold mb-3">Buyurtmangiz</h2>
+
+                            <div class="d-flex flex-column gap-2 mb-3">
+                                {% for item in checkout_items %}
+                                    <div class="d-flex justify-content-between align-items-center small py-2 border-bottom" style="border-color: rgba(148,163,184,0.16) !important;">
+                                        <div>
+                                            <div class="fw-semibold">{{ item.product.name }}</div>
+                                            <div class="store-muted" style="font-size: 0.75rem;">{{ item.quantity }} dona</div>
+                                        </div>
+                                        <div class="fw-bold text-nowrap">{{ item.subtotal|floatformat:0|intcomma }} so'm</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span class="store-muted">Jami mahsulotlar:</span>
+                                <span class="fw-semibold">{{ total_items }} dona</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span class="store-muted">Yetkazib berish:</span>
+                                <span class="text-success fw-semibold">Bepul</span>
+                            </div>
+
+                            <hr style="border-color: rgba(148,163,184,0.2);">
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="fw-bold">To'lov summasi:</span>
+                                <span class="fs-4 fw-bold" style="color: #818cf8;">{{ total_price|floatformat:0|intcomma }} so'm</span>
+                            </div>
+
+                            <button type="submit" class="promo-cta-btn border-0 w-100 justify-content-center py-3">
+                                <i class="bi bi-check2-circle"></i> Buyurtmani yakunlash
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        // Theme toggle
+        (function() {
+            const toggleBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            if (localStorage.getItem('electrostore_theme') === 'light') {
+                document.body.classList.remove('dark-store');
+                if (themeIcon) themeIcon.className = 'bi bi-moon-stars-fill';
+            }
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function() {
+                    const isDark = document.body.classList.toggle('dark-store');
+                    localStorage.setItem('electrostore_theme', isDark ? 'dark' : 'light');
+                    if (themeIcon) themeIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                });
+            }
+        })();
+
+        // Interactive Leaflet Map
+        const latInput = document.getElementById('latInput');
+        const lngInput = document.getElementById('lngInput');
+        const addressInput = document.getElementById('addressTextInput');
+        const coordsCaption = document.getElementById('coordsCaption');
+        const initLat = parseFloat(latInput.value) || 41.2995;
+        const initLng = parseFloat(lngInput.value) || 69.2401;
+
+        let map = null;
+        let marker = null;
+
+        if (typeof L !== 'undefined') {
+            map = L.map('checkoutMap').setView([initLat, initLng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            marker = L.marker([initLat, initLng], { draggable: true }).addTo(map);
+
+            function updateCoords(lat, lng, fillAddress) {
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+                coordsCaption.textContent = `Tanlangan nuqta: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                if (fillAddress && document.getElementById('deliveryTypeInput').value === 'home') {
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=uz`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data && data.display_name) {
+                                addressInput.value = data.display_name.split(',').slice(0, 3).join(', ');
+                            }
+                        })
+                        .catch(() => {
+                            if (!addressInput.value.trim()) {
+                                addressInput.value = `Toshkent (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                            }
+                        });
+                }
+            }
+
+            map.on('click', function(e) {
+                marker.setLatLng(e.latlng);
+                updateCoords(e.latlng.lat, e.latlng.lng, true);
+            });
+
+            marker.on('dragend', function(e) {
+                const pos = e.target.getLatLng();
+                updateCoords(pos.lat, pos.lng, true);
+            });
+        }
+
+        function setDeliveryType(type) {
+            document.getElementById('deliveryTypeInput').value = type;
+            document.getElementById('tabHome').classList.toggle('active', type === 'home');
+            document.getElementById('tabPickup').classList.toggle('active', type === 'pickup');
+            document.getElementById('homeAddressFields').classList.toggle('d-none', type !== 'home');
+            document.getElementById('pickupPointFields').classList.toggle('d-none', type !== 'pickup');
+            if (map) setTimeout(() => map.invalidateSize(), 120);
+        }
+
+        function selectPickupPoint(btn) {
+            document.querySelectorAll('.pickup-tile').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('pickupPointInput').value = btn.dataset.name;
+            const lat = parseFloat(btn.dataset.lat);
+            const lng = parseFloat(btn.dataset.lng);
+            latInput.value = lat;
+            lngInput.value = lng;
+            if (map && marker) {
+                map.setView([lat, lng], 14);
+                marker.setLatLng([lat, lng]).bindPopup(btn.dataset.name).openPopup();
+            }
+        }
+
+        function locateUserGPS() {
+            if (!navigator.geolocation) {
+                alert("Brauzeringiz GPS joylashuvni qo'llab-quvvatlamaydi.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+                if (map && marker) {
+                    map.setView([lat, lng], 15);
+                    marker.setLatLng([lat, lng]);
+                }
+                coordsCaption.textContent = `GPS joylashuv aniqlandi: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                if (!addressInput.value.trim()) {
+                    addressInput.value = `GPS nuqta (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                }
+            }, function() {
+                alert("Joylashuvga ruxsat berilmadi. Xaritadan qo'lda belgilashingiz mumkin.");
+            });
+        }
+
+        function highlightPayment(label) {
+            label.parentElement.querySelectorAll('.select-tile-card').forEach(c => c.classList.remove('active'));
+            label.classList.add('active');
+        }
+
+        // Telefon tasdiqlash (Demo SMS OTP)
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        function showOtpMessage(msg, isError) {
+            const box = document.getElementById('otpFeedbackBox');
+            box.classList.remove('d-none', 'alert-info', 'alert-success', 'alert-danger');
+            box.classList.add(isError ? 'alert-danger' : 'alert-info');
+            box.textContent = msg;
+        }
+
+        function sendOtpCode() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            fetch("{% url 'shop:send_phone_code' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({ phone: phone })
+            })
+            .then(r => r.json().then(data => ({ ok: r.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.ok) {
+                    showOtpMessage(data.message, false);
+                } else {
+                    showOtpMessage(data.error || "Xatolik yuz berdi.", true);
+                }
+            });
+        }
+
+        function verifyOtpCode() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const code = document.getElementById('otpInput').value.trim();
+            fetch("{% url 'shop:verify_phone_code' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({ phone: phone, code: code })
+            })
+            .then(r => r.json().then(data => ({ ok: r.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.ok) {
+                    const box = document.getElementById('otpFeedbackBox');
+                    box.classList.remove('d-none', 'alert-info', 'alert-danger');
+                    box.classList.add('alert-success');
+                    box.textContent = data.message;
+
+                    const badge = document.getElementById('phoneVerifiedBadge');
+                    badge.className = 'badge rounded-pill px-3 py-2 bg-success-subtle text-success-emphasis';
+                    badge.innerHTML = '<i class="bi bi-patch-check-fill me-1"></i> Tasdiqlangan';
+                } else {
+                    showOtpMessage(data.error || "Kod noto'g'ri.", true);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

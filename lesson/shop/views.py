@@ -1,3 +1,4 @@
+import random
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView
 from django.db.models import Prefetch
@@ -5,12 +6,69 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.urls import reverse_lazy
+from django.http import JsonResponse
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from rest_framework import viewsets
 
-from shop.models import Product, Category
+from shop.models import Product, Category, UserProfile, Order, OrderItem
 from shop.forms import ProductForm, UserRegisterForm, UserLoginForm
 from shop.serializers import ProductSerializer
+
+# Topshirish punktlari ro'yxati (Toshkent filiallari)
+PICKUP_POINTS = [
+    {
+        'id': 'chilonzor',
+        'name': 'Chilonzor Filiali',
+        'address': "Chilonzor tumani, Bunyodkor shoh ko'chasi, 52",
+        'hours': '09:00 – 21:00 (Har kuni)',
+        'lat': 41.2753,
+        'lng': 69.2036,
+    },
+    {
+        'id': 'yunusobod',
+        'name': 'Yunusobod Markazi',
+        'address': "Yunusobod tumani, Amir Temur shoh ko'chasi, 108",
+        'hours': '09:00 – 21:00 (Har kuni)',
+        'lat': 41.3455,
+        'lng': 69.2845,
+    },
+    {
+        'id': 'tashkent_city',
+        'name': 'Toshkent City Hub',
+        'address': "Shayxontohur tumani, Furqat ko'chasi, 2",
+        'hours': '10:00 – 22:00 (Har kuni)',
+        'lat': 41.3144,
+        'lng': 69.2489,
+    },
+    {
+        'id': 'ipak_yoli',
+        'name': "Buyuk Ipak Yo'li Punkti",
+        'address': "Mirzo Ulug'bek tumani, Buyuk Ipak Yo'li, 41",
+        'hours': '09:00 – 20:30 (Har kuni)',
+        'lat': 41.3268,
+        'lng': 69.3274,
+    },
+]
+
+PAYMENT_METHOD_LABELS = {
+    'card': "Bank kartasi (Uzcard / Humo / Visa)",
+    'click': "Click",
+    'payme': "Payme",
+    'cash': "Qabul qilganda naqd / terminal",
+}
+
+
+def _get_or_create_profile(user):
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    return profile
+
+
+def _get_safe_next_url(request):
+    next_url = request.POST.get('next') or request.GET.get('next') or ''
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return next_url
+    return ''
 
 # ==============================================================================
 # 3-hafta — Function-based view (FBV): Ro'yxat
@@ -129,32 +187,55 @@ class ProductListView(ListView):
 # ==============================================================================
 # Foydalanuvchi Autentifikatsiyasi (Register, Login, Logout)
 # ==============================================================================
+def _apply_pending_cart_actions(request):
+    """Ro'yxatdan o'tish/kirishdan so'ng kutilayotgan savatcha qo'shish amalini bajaradi."""
+    pending_add = request.session.pop('pending_cart_add', None)
+    if pending_add:
+        product = Product.objects.filter(id=pending_add.get('product_id')).first()
+        if product and product.stock > 0:
+            qty = min(max(1, int(pending_add.get('quantity', 1))), product.stock)
+            cart = _get_cart(request)
+            key = str(product.id)
+            cart[key] = min(int(cart.get(key, 0)) + qty, product.stock)
+            request.session['cart'] = cart
+            request.session.modified = True
+            messages.success(request, f"'{product.name}' savatchaga qo'shildi ({cart[key]} dona).")
+
+
 def register_view(request):
     """
     UserCreationForm yordamida yangi foydalanuvchini ro'yxatdan o'tkazish.
-    Ro'yxatdan o'tgach, avtomatik tizimga kiradi (login).
+    Ro'yxatdan o'tgach, avtomatik tizimga kiradi va profil yaratiladi.
     """
+    next_url = _get_safe_next_url(request)
+
     if request.user.is_authenticated:
         messages.warning(
             request,
             f"Siz allaqachon '{request.user.username}' sifatida tizimdasiz. "
             "Yangi hisob ochish uchun avval yuqoridagi 'Chiqish' (Logout) tugmasini bosing."
         )
-        return redirect('shop:product_list')
+        return redirect(next_url or 'shop:product_list')
 
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)  # Yangi foydalanuvchini tizimga kiritish
-            messages.success(request, f"Tabriklaymiz, {user.username}! Ro'yxatdan muvaffaqiyatli o'tdingiz va tizimga kirdingiz.")
-            return redirect('shop:product_list')
+            profile = _get_or_create_profile(user)
+            phone = (form.cleaned_data.get('phone') or '').strip()
+            if phone:
+                profile.phone = phone
+                profile.save(update_fields=['phone'])
+            login(request, user)
+            _apply_pending_cart_actions(request)
+            messages.success(request, f"Tabriklaymiz, {user.username}! Ro'yxatdan muvaffaqiyatli o'tdingiz.")
+            return redirect(next_url or 'shop:product_list')
         else:
-            messages.error(request, "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, quyidagi qizil xatoliklarni to'g'rilang.")
+            messages.error(request, "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, quyidagi xatoliklarni to'g'rilang.")
     else:
         form = UserRegisterForm()
 
-    return render(request, 'shop/register.html', {'form': form})
+    return render(request, 'shop/register.html', {'form': form, 'next_url': next_url})
 
 
 class CustomLoginView(LoginView):
@@ -168,9 +249,17 @@ class CustomLoginView(LoginView):
     def get_success_url(self):
         return self.get_redirect_url() or reverse_lazy('shop:product_list')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['next_url'] = _get_safe_next_url(self.request)
+        return context
+
     def form_valid(self, form):
+        response = super().form_valid(form)
+        _get_or_create_profile(self.request.user)
+        _apply_pending_cart_actions(self.request)
         messages.success(self.request, f"Xush kelibsiz, {form.get_user().username}! Tizimga muvaffaqiyatli kirdingiz.")
-        return super().form_valid(form)
+        return response
 
 
 def logout_view(request):
@@ -253,9 +342,20 @@ def cart_detail(request):
     })
 
 
-def _fulfill_order_items(request, items_with_qty, mode='cart'):
-    """Tanlangan mahsulotlar buyurtmasini rasmiylashtirish va yetkazish holatini saqlash."""
+def _fulfill_order_items(
+    request,
+    items_with_qty,
+    mode='cart',
+    phone='',
+    delivery_type='home',
+    delivery_address='',
+    latitude=None,
+    longitude=None,
+    payment_method='card',
+):
+    """Tanlangan mahsulotlar buyurtmasini rasmiylashtirish, bazaga yozish va yetkazish holatini saqlash."""
     ordered_items = []
+    order_models = []
     total_ordered = 0
     total_price = 0
 
@@ -274,14 +374,45 @@ def _fulfill_order_items(request, items_with_qty, mode='cart'):
                 'quantity': order_qty,
                 'subtotal': subtotal,
             })
+            order_models.append((product, order_qty, product.price, subtotal))
+
+    order_id = None
+    if total_ordered > 0 and request.user.is_authenticated:
+        order = Order.objects.create(
+            user=request.user,
+            phone=phone or getattr(getattr(request.user, 'profile', None), 'phone', '') or '',
+            delivery_type=delivery_type,
+            delivery_address=delivery_address or "Toshkent shahri",
+            latitude=latitude,
+            longitude=longitude,
+            payment_method=payment_method,
+            total_items=total_ordered,
+            total_price=total_price,
+            status="Yo'lda",
+        )
+        OrderItem.objects.bulk_create([
+            OrderItem(
+                order=order,
+                product=p,
+                product_name=p.name,
+                quantity=q,
+                price=price,
+                subtotal=sub,
+            )
+            for p, q, price, sub in order_models
+        ])
+        order_id = order.id
 
     if total_ordered > 0:
         request.session['recent_order'] = {
+            'order_id': order_id,
             'items': ordered_items,
             'total_items': total_ordered,
             'total_price': total_price,
             'mode': mode,
             'primary_product_id': ordered_items[0]['id'],
+            'delivery_address': delivery_address,
+            'payment_label': PAYMENT_METHOD_LABELS.get(payment_method, payment_method),
         }
         request.session.modified = True
 
@@ -290,7 +421,8 @@ def _fulfill_order_items(request, items_with_qty, mode='cart'):
 
 def cart_add(request, id):
     """
-    Mahsulotni savatchaga qo'shish yoki darhol sotib olish.
+    Mahsulotni savatchaga qo'shish yoki darhol sotib olish bosqichiga o'tish.
+    Ro'yxatdan o'tmagan foydalanuvchi savatchaga qo'sha olmaydi va sotib ololmaydi.
     """
     product = get_object_or_404(Product, id=id)
     if product.stock <= 0:
@@ -304,25 +436,24 @@ def cart_add(request, id):
         qty = 1
     qty = max(1, qty)
 
+    # Darhol sotib olish ("Hoziroq sotib olish")
+    if request.POST.get('buy_now') == '1':
+        request.session['pending_buy_now'] = {'product_id': product.id, 'quantity': min(qty, product.stock)}
+        request.session.modified = True
+        if not request.user.is_authenticated:
+            messages.info(request, "Mahsulot sotib olish uchun avval ro'yxatdan o'ting yoki tizimga kiring.")
+            return redirect(f"{reverse('shop:register')}?next={reverse('shop:checkout')}")
+        return redirect('shop:checkout')
+
+    # Savatchaga qo'shish ham ro'yxatdan o'tgan foydalanuvchilar uchun
+    if not request.user.is_authenticated:
+        request.session['pending_cart_add'] = {'product_id': product.id, 'quantity': min(qty, product.stock)}
+        request.session.modified = True
+        messages.info(request, "Savatchaga qo'shish va xarid qilish uchun avval ro'yxatdan o'ting.")
+        return redirect(f"{reverse('shop:register')}?next={reverse('shop:cart_detail')}")
+
     cart = _get_cart(request)
     key = str(product.id)
-
-    # Darhol sotib olish (Hoziroq sotib olish)
-    if request.POST.get('buy_now') == '1':
-        total_ordered = _fulfill_order_items(request, [(product, qty)], mode='instant')
-        if total_ordered > 0:
-            if key in cart:
-                if product.stock > 0:
-                    cart[key] = min(int(cart[key]), product.stock)
-                else:
-                    del cart[key]
-                request.session['cart'] = cart
-                request.session.modified = True
-        else:
-            messages.warning(request, f"Kechirasiz, '{product.name}' hozircha omborda yetarli emas.")
-        return redirect('shop:cart_detail')
-
-    # Savatchaga qo'shish
     new_qty = min(int(cart.get(key, 0)) + qty, product.stock)
     cart[key] = new_qty
     request.session['cart'] = cart
@@ -391,25 +522,267 @@ def cart_clear(request):
 
 def cart_checkout(request):
     """
-    Buyurtmani rasmiylashtirish: sotib olingan soni (sold_count) oshadi va ombor (stock) kamayadi.
+    Savatchadan buyurtmani rasmiylashtirish sahifasiga o'tish.
     """
-    if request.method != 'POST':
-        return redirect('shop:cart_detail')
-
     cart = _get_cart(request)
     if not cart:
         messages.warning(request, "Savatchangiz bo'sh.")
         return redirect('shop:cart_detail')
 
-    product_ids = [int(pid) for pid in cart.keys()]
-    products = Product.objects.filter(id__in=product_ids)
-    items_with_qty = [(p, cart.get(str(p.id), 0)) for p in products]
-    total_ordered = _fulfill_order_items(request, items_with_qty, mode='cart')
-
-    request.session['cart'] = {}
+    request.session.pop('pending_buy_now', None)
     request.session.modified = True
 
-    if total_ordered <= 0:
-        messages.warning(request, "Tanlangan mahsulotlar omborda yetarli emas.")
+    if not request.user.is_authenticated:
+        messages.info(request, "Buyurtmani rasmiylashtirish uchun avval ro'yxatdan o'ting yoki tizimga kiring.")
+        return redirect(f"{reverse('shop:register')}?next={reverse('shop:checkout')}")
 
-    return redirect('shop:cart_detail')
+    return redirect('shop:checkout')
+
+
+def _parse_float(value):
+    try:
+        return float(value) if value not in (None, '') else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _resolve_checkout_items(request):
+    """Checkout uchun tanlangan mahsulotlarni (instant yoki savatcha) qaytaradi."""
+    pending = request.session.get('pending_buy_now')
+    if pending:
+        product = Product.objects.select_related('category').filter(id=pending.get('product_id')).first()
+        if product and product.stock > 0:
+            qty = min(max(1, int(pending.get('quantity', 1))), product.stock)
+            return 'instant', [(product, qty)]
+
+    cart = _get_cart(request)
+    if cart:
+        pids = [int(pid) for pid in cart.keys()]
+        pmap = {p.id: p for p in Product.objects.select_related('category').filter(id__in=pids)}
+        items = []
+        for pid_str, raw_qty in cart.items():
+            prod = pmap.get(int(pid_str))
+            if prod and prod.stock > 0:
+                items.append((prod, min(max(1, int(raw_qty)), prod.stock)))
+        if items:
+            return 'cart', items
+
+    return 'cart', []
+
+
+@login_required(login_url='shop:register')
+def send_phone_code(request):
+    """
+    Shaxsni tasdiqlash uchun telefon raqamiga 4 xonali tasdiqlash kodi yuborish (demo SMS).
+    """
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'POST so\'rov talab qilinadi.'}, status=405)
+
+    phone = (request.POST.get('phone') or '').strip()
+    digits = ''.join(ch for ch in phone if ch.isdigit())
+    if len(digits) < 9:
+        return JsonResponse({'ok': False, 'error': "Iltimos, to'g'ri telefon raqamini kiriting (masalan: +998 90 123 45 67)."}, status=400)
+
+    code = f"{random.randint(1000, 9999)}"
+    request.session['phone_otp_code'] = code
+    request.session['phone_otp_number'] = phone
+    request.session.modified = True
+    return JsonResponse({
+        'ok': True,
+        'code': code,
+        'message': f"Tasdiqlash kodi {phone} raqamiga yuborildi (Demo SMS kod: {code}).",
+    })
+
+
+@login_required(login_url='shop:register')
+def verify_phone_code(request):
+    """
+    Kiritilgan 4 xonali kodni tekshirish va foydalanuvchi profilida tasdiqlash.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'POST so\'rov talab qilinadi.'}, status=405)
+
+    phone = (request.POST.get('phone') or '').strip()
+    code = (request.POST.get('code') or '').strip()
+    expected_code = request.session.get('phone_otp_code')
+    expected_phone = request.session.get('phone_otp_number')
+
+    if not expected_code or code != expected_code or (expected_phone and phone and phone != expected_phone):
+        return JsonResponse({'ok': False, 'error': "Tasdiqlash kodi noto'g'ri yoki muddati o'tgan."}, status=400)
+
+    profile = _get_or_create_profile(request.user)
+    profile.phone = phone or expected_phone
+    profile.is_phone_verified = True
+    profile.save(update_fields=['phone', 'is_phone_verified', 'updated_at'])
+    request.session.pop('phone_otp_code', None)
+    request.session.modified = True
+
+    return JsonResponse({'ok': True, 'message': "Telefon raqamingiz muvaffaqiyatli tasdiqlandi!"})
+
+
+def checkout_view(request):
+    """
+    Xarita orqali manzil yoki topshirish punktini tanlash, telefon raqamini tasdiqlash,
+    to'lov usulini tanlash va buyurtmani yakunlash sahifasi.
+    """
+    if not request.user.is_authenticated:
+        messages.info(request, "Buyurtma berish uchun avval ro'yxatdan o'ting yoki tizimga kiring.")
+        return redirect(f"{reverse('shop:register')}?next={reverse('shop:checkout')}")
+
+    mode, items_with_qty = _resolve_checkout_items(request)
+    if not items_with_qty:
+        messages.warning(request, "Sotib olish uchun savatchada mahsulot yo'q.")
+        return redirect('shop:cart_detail')
+
+    profile = _get_or_create_profile(request.user)
+    checkout_items = []
+    total_items = 0
+    total_price = 0
+    for p, q in items_with_qty:
+        sub = int(p.price * q)
+        total_items += q
+        total_price += sub
+        checkout_items.append({'product': p, 'quantity': q, 'subtotal': sub})
+
+    error_msg = None
+
+    if request.method == 'POST':
+        delivery_type = request.POST.get('delivery_type', 'home')
+        if delivery_type not in ('home', 'pickup'):
+            delivery_type = 'home'
+
+        address_text = (request.POST.get('address_text') or '').strip()
+        pickup_point = (request.POST.get('pickup_point') or '').strip()
+        lat = _parse_float(request.POST.get('latitude'))
+        lng = _parse_float(request.POST.get('longitude'))
+        phone = (request.POST.get('phone') or '').strip()
+        otp_code = (request.POST.get('otp_code') or '').strip()
+        payment_method = request.POST.get('payment_method', 'card')
+        if payment_method not in PAYMENT_METHOD_LABELS:
+            payment_method = 'card'
+
+        digits = ''.join(ch for ch in phone if ch.isdigit())
+        phone_verified_ok = profile.is_phone_verified and profile.phone == phone
+
+        # Agar hali tasdiqlanmagan bo'lsa, kiritilgan kodni tekshiramiz
+        if not phone_verified_ok and otp_code:
+            expected_code = request.session.get('phone_otp_code')
+            if expected_code and otp_code == expected_code:
+                phone_verified_ok = True
+
+        if len(digits) < 9:
+            error_msg = "Shaxsni tasdiqlash uchun to'g'ri telefon raqamingizni kiriting."
+        elif not phone_verified_ok:
+            error_msg = "Iltimos, 'Kodni olish' tugmasini bosib, telefon raqamingizga kelgan 4 xonali kodni tasdiqlang."
+        elif delivery_type == 'pickup' and not pickup_point:
+            error_msg = "Iltimos, xaritadan yoki ro'yxatdan yetkazib berish punktini tanlang."
+        elif delivery_type == 'home' and not address_text and (lat is None or lng is None):
+            error_msg = "Iltimos, xaritadan turgan joyingizni belgilang yoki manzilingizni kiriting."
+
+        if not error_msg:
+            if delivery_type == 'pickup':
+                matched = next((pt for pt in PICKUP_POINTS if pt['name'] == pickup_point), None)
+                if matched:
+                    lat = matched['lat']
+                    lng = matched['lng']
+                    final_address = f"Topshirish punkti: {matched['name']} ({matched['address']})"
+                else:
+                    final_address = f"Topshirish punkti: {pickup_point}"
+            else:
+                if not address_text and lat is not None and lng is not None:
+                    address_text = f"Xarita nuqtasi ({lat:.4f}, {lng:.4f})"
+                final_address = address_text
+
+            # Profilni yangilash
+            profile.phone = phone
+            profile.is_phone_verified = True
+            profile.delivery_type = delivery_type
+            if delivery_type == 'pickup':
+                profile.pickup_point = pickup_point
+            else:
+                profile.address_text = address_text
+            if lat is not None and lng is not None:
+                profile.latitude = lat
+                profile.longitude = lng
+            profile.save()
+
+            total_ordered = _fulfill_order_items(
+                request,
+                items_with_qty,
+                mode=mode,
+                phone=phone,
+                delivery_type=delivery_type,
+                delivery_address=final_address,
+                latitude=lat,
+                longitude=lng,
+                payment_method=payment_method,
+            )
+
+            if mode == 'instant':
+                request.session.pop('pending_buy_now', None)
+            else:
+                request.session['cart'] = {}
+            request.session.pop('phone_otp_code', None)
+            request.session.modified = True
+
+            if total_ordered > 0:
+                return redirect('shop:cart_detail')
+            error_msg = "Tanlangan mahsulotlar omborda yetarli emas."
+
+    return render(request, 'shop/checkout.html', {
+        'checkout_items': checkout_items,
+        'total_items': total_items,
+        'total_price': total_price,
+        'mode': mode,
+        'profile': profile,
+        'pickup_points': PICKUP_POINTS,
+        'payment_choices': PAYMENT_METHOD_LABELS,
+        'error_msg': error_msg,
+    })
+
+
+@login_required(login_url='shop:login')
+def profile_view(request):
+    """
+    Foydalanuvchi profili: shaxsiy ma'lumotlar, telefon tasdiqlash,
+    saqlangan manzil (xarita) va barcha buyurtmalar tarixi.
+    """
+    profile = _get_or_create_profile(request.user)
+
+    if request.method == 'POST':
+        first_name = (request.POST.get('first_name') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        phone = (request.POST.get('phone') or '').strip()
+        delivery_type = request.POST.get('delivery_type', profile.delivery_type)
+        if delivery_type not in ('home', 'pickup'):
+            delivery_type = 'home'
+        address_text = (request.POST.get('address_text') or '').strip()
+        pickup_point = (request.POST.get('pickup_point') or '').strip()
+        lat = _parse_float(request.POST.get('latitude'))
+        lng = _parse_float(request.POST.get('longitude'))
+
+        request.user.first_name = first_name
+        request.user.email = email
+        request.user.save(update_fields=['first_name', 'email'])
+
+        if phone != profile.phone:
+            profile.is_phone_verified = False
+        profile.phone = phone
+        profile.delivery_type = delivery_type
+        profile.address_text = address_text
+        profile.pickup_point = pickup_point
+        if lat is not None and lng is not None:
+            profile.latitude = lat
+            profile.longitude = lng
+        profile.save()
+
+        messages.success(request, "Profil ma'lumotlari muvaffaqiyatli saqlandi!")
+        return redirect('shop:profile')
+
+    orders = request.user.orders.prefetch_related('items').all()
+    return render(request, 'shop/profile.html', {
+        'profile': profile,
+        'orders': orders,
+        'pickup_points': PICKUP_POINTS,
+        'payment_labels': PAYMENT_METHOD_LABELS,
+    })

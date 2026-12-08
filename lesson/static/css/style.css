@@ -2036,3 +2036,194 @@ body:not(.dark-store) .delivery-order-summary {
     background: #f8fafc;
     border-color: #e2e8f0;
 }
+
+/* ==============================================================================
+   10. Auth Pages, Checkout (Map + Payment + Phone OTP) & User Profile UI
+   ============================================================================== */
+.store-page-shell {
+    min-height: calc(100vh - 150px);
+    padding: 2.5rem 0 4rem;
+}
+
+.store-card-surface {
+    background: #0b1124;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 22px;
+    padding: 2rem;
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.55);
+    color: #f8fafc;
+}
+body:not(.dark-store) .store-card-surface {
+    background: #ffffff;
+    border-color: #e5e7eb;
+    box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+}
+
+/* Form inputs adapted for Dark & Light Mode */
+body.dark-store .store-input,
+body.dark-store .store-card-surface .form-control,
+body.dark-store .store-card-surface .form-select {
+    background-color: #070b19;
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #f8fafc;
+}
+body.dark-store .store-input:focus,
+body.dark-store .store-card-surface .form-control:focus,
+body.dark-store .store-card-surface .form-select:focus {
+    background-color: #070b19;
+    border-color: #818cf8;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+}
+body.dark-store .store-card-surface .form-control::placeholder {
+    color: #64748b;
+}
+body.dark-store .store-card-surface .form-text,
+body.dark-store .store-muted {
+    color: #94a3b8 !important;
+}
+body:not(.dark-store) .store-muted {
+    color: #64748b !important;
+}
+
+/* Auth Split Layout */
+.auth-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(129, 140, 248, 0.22);
+    background: #0b1124;
+    box-shadow: 0 28px 60px -15px rgba(2, 6, 23, 0.7);
+}
+body:not(.dark-store) .auth-split-grid {
+    background: #ffffff;
+    border-color: #e5e7eb;
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.1);
+}
+@media (max-width: 991px) {
+    .auth-split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.auth-showcase-aside {
+    background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.32), transparent 55%),
+                linear-gradient(155deg, #070b1a 0%, #111b3b 100%);
+    color: #ffffff;
+    padding: 2.75rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+body:not(.dark-store) .auth-showcase-aside {
+    background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.14), transparent 60%),
+                linear-gradient(155deg, #eef2ff 0%, #f8fafc 100%);
+    color: #0f172a;
+    border-right: 1px solid #e5e7eb;
+}
+
+.auth-form-pane {
+    padding: 2.5rem;
+}
+@media (max-width: 575px) {
+    .auth-form-pane {
+        padding: 1.5rem;
+    }
+}
+
+.auth-pass-toggle {
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-left: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a3b8;
+    padding: 0 0.9rem;
+    cursor: pointer;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+body:not(.dark-store) .auth-pass-toggle {
+    background: #f8fafc;
+    border-color: #dee2e6;
+    color: #475569;
+}
+
+/* Interactive Leaflet Map Box */
+.checkout-map-box {
+    width: 100%;
+    height: 310px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    z-index: 1;
+}
+
+/* Option Cards (Delivery Type, Pickup Points, Payment Methods) */
+.choice-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+}
+@media (max-width: 575px) {
+    .choice-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.select-tile-card {
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 14px;
+    padding: 0.95rem 1.05rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    text-align: left;
+}
+.select-tile-card:hover {
+    border-color: #818cf8;
+    background: rgba(99, 102, 241, 0.09);
+}
+.select-tile-card.active {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.16);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+body:not(.dark-store) .select-tile-card {
+    background: #faf9f6;
+    border-color: #e5e7eb;
+    color: #0f172a;
+}
+body:not(.dark-store) .select-tile-card.active {
+    background: #eef2ff;
+    border-color: #4f46e5;
+}
+
+/* Profile Header & Order History Cards */
+.profile-avatar-lg {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #38bdf8);
+    color: #ffffff;
+    font-size: 1.65rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.order-history-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
+}
+body:not(.dark-store) .order-history-card {
+    background: #faf9f7;
+    border-color: #e5e7eb;
+}

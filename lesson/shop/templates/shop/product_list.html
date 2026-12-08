@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=19">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20">
 </head>
 <body class="dark-store">
 
@@ -57,9 +57,9 @@
 
                 {% if user.is_authenticated %}
                     <div class="d-flex align-items-center gap-2 ms-2 ps-3 border-start">
-                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill" style="font-size: 0.88rem;">
+                        <a href="{% url 'shop:profile' %}" class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none" style="font-size: 0.88rem;" title="Shaxsiy profil">
                             <i class="bi bi-person-fill text-primary me-1"></i> {{ user.username }}
-                        </span>
+                        </a>
                         <a href="{% url 'shop:logout' %}" class="btn btn-outline-danger nav-btn">
                             Chiqish
                         </a>

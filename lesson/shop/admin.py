@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
-from shop.models import Product, Category
+from shop.models import Product, Category, UserProfile, Order, OrderItem
 
 # Admin panel sarlavhalarini o'zbekcha qilish
 admin.site.site_header = "Shop Boshqaruv Paneli"
@@ -43,6 +43,27 @@ class ProductAdmin(admin.ModelAdmin):
             return format_html('<img src="{}" style="max-height: 200px; border-radius: 8px; border: 1px solid #e2e8f0;" />', obj.image.url)
         return "Rasm hali yuklanmagan"
     image_preview_large.short_description = "Joriy rasm ko'rinishi"
+
+
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'phone', 'is_phone_verified', 'delivery_type', 'address_text', 'pickup_point')
+    list_filter = ('is_phone_verified', 'delivery_type')
+    search_fields = ('user__username', 'phone', 'address_text')
+
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    readonly_fields = ('product_name', 'quantity', 'price', 'subtotal')
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'phone', 'delivery_type', 'payment_method', 'total_items', 'total_price', 'status', 'created_at')
+    list_filter = ('payment_method', 'delivery_type', 'status')
+    search_fields = ('user__username', 'phone', 'delivery_address')
+    inlines = [OrderItemInline]
 
     def get_action_choices(self, request, default_choices=None, **kwargs):
         # "- Select an option -" ni o'zbekcha "— Tanlang —" qilish
