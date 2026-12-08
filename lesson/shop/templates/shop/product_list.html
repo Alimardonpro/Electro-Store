@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=16">
 </head>
 <body class="dark-store">
 
@@ -96,19 +96,19 @@
 
     <!-- 2. Clean Full-Bleed Editorial Hero Banner -->
     <section class="nextgen-hero">
-        <!-- Full-Bleed Studio Background Slides -->
+        <!-- Full-Bleed Lifestyle Background Slides (Odamlar gadjetlardan foydalanish jarayonida) -->
         <div class="hero-bg-slides">
             <div class="hero-bg-slide active" data-slide="0">
-                <img src="{% static 'images/hero_dark_mac.jpg' %}" alt="Next Gen MacBook Studio" class="hero-img-dark">
-                <img src="{% static 'images/hero_macbook_dark.jpg' %}" alt="Next Gen MacBook Studio" class="hero-img-light">
+                <img src="{% static 'images/banner_laptop_user.jpg' %}" alt="MacBook bilan ish jarayoni" class="hero-img-dark">
+                <img src="{% static 'images/banner_phone_user.jpg' %}" alt="Smartfon ishlatish holati" class="hero-img-light">
             </div>
             <div class="hero-bg-slide" data-slide="1">
-                <img src="{% static 'images/hero_devices_dark.jpg' %}" alt="Flagship Smartphones" class="hero-img-dark">
-                <img src="{% static 'images/cat_laptop_clean.jpg' %}" alt="Minimalist Laptop Studio" class="hero-img-light">
+                <img src="{% static 'images/banner_audio_user.jpg' %}" alt="Quloqchinlarda musiqa tinglash" class="hero-img-dark">
+                <img src="{% static 'images/banner_camera_user.jpg' %}" alt="Kamera bilan suratga olish" class="hero-img-light">
             </div>
             <div class="hero-bg-slide" data-slide="2">
-                <img src="{% static 'images/cat_laptop.jpg' %}" alt="MacBook Neon Studio" class="hero-img-dark">
-                <img src="{% static 'images/hero_banner.jpg' %}" alt="Studio Headphones" class="hero-img-light">
+                <img src="{% static 'images/banner_watch_user.jpg' %}" alt="Yugurishda aqlli soat" class="hero-img-dark">
+                <img src="{% static 'images/banner_laptop_user.jpg' %}" alt="Noutbukda ijod jarayoni" class="hero-img-light">
             </div>
         </div>
 
@@ -232,41 +232,73 @@
                     <div id="cat-section-{{ cat.id }}" class="category-row-block">
                         
                         {% if 'noutbuk' in cat.name|lower or 'macbook' in cat.name|lower %}
-                            <!-- KATTA KOMPYUTERLAR REKLAMA BANNERI -->
+                            <!-- KATTA KOMPYUTERLAR LIFESTYLE REKLAMA BANNERI -->
                             <div class="promo-banner promo-banner-lg">
-                                <img src="{% static 'images/hero_dark_mac.jpg' %}" alt="MacBook va Noutbuklar" class="promo-banner-img">
+                                <img src="{% static 'images/banner_laptop_user.jpg' %}" alt="Noutbukda ishlayotgan foydalanuvchi" class="promo-banner-img">
                                 <div class="promo-banner-scrim"></div>
                                 <div class="promo-banner-content">
                                     <span class="promo-pill"><i class="bi bi-fire"></i> MAXSUS AKSIYA • -15% CHEGIRMA</span>
                                     <h3 class="promo-title">Pro Noutbuklar — <span>Kuch va Tezlik Bir Joyda</span></h3>
                                     <p class="promo-desc">
-                                        MacBook Pro M3, Asus Zenbook Dual Screen va Dell XPS modellari. 1 yil rasmiy kafolat, 0% muddatli to'lov va bepul yetkazib berish bilan!
+                                        Dasturlash, dizayn va kundalik ishlar uchun MacBook Pro M3, Asus Zenbook va Dell XPS modellari. 1 yil rasmiy kafolat bilan!
                                     </p>
                                     <a href="?category={{ cat.id }}#trending-products" class="promo-cta-btn">
                                         Noutbuklarni ko'rish <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
-                        {% elif 'quloqchin' in cat.name|lower or 'airpods' in cat.name|lower %}
-                            <!-- AUDIO VA QULOQCHINLAR REKLAMA BANNERI -->
+                        {% elif 'smartfon' in cat.name|lower %}
+                            <!-- O'RTA SMARTFONLAR LIFESTYLE REKLAMA BANNERI -->
                             <div class="promo-banner">
-                                <img src="/media/products/sony_black.jpg" alt="Premium Audio" class="promo-banner-img">
+                                <img src="{% static 'images/banner_phone_user.jpg' %}" alt="Smartfon ishlatayotgan foydalanuvchi" class="promo-banner-img">
+                                <div class="promo-banner-scrim"></div>
+                                <div class="promo-banner-content">
+                                    <span class="promo-pill"><i class="bi bi-phone-fill"></i> FLAGMANLAR • TEZKOR ALOQA</span>
+                                    <h3 class="promo-title">Har Lahzada <span>Doim Aloqada Bo'ling</span></h3>
+                                    <p class="promo-desc">
+                                        iPhone 16 Pro, Samsung S24 Ultra va Xiaomi flagmanlari — yorqin kamera va kun bo'yi quvvat.
+                                    </p>
+                                    <a href="?category={{ cat.id }}#trending-products" class="promo-cta-btn">
+                                        Smartfonlarni ko'rish <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% elif 'quloqchin' in cat.name|lower or 'airpods' in cat.name|lower %}
+                            <!-- KICHIKROQ KOMPAKT AUDIO LIFESTYLE BANNERI -->
+                            <div class="promo-banner promo-banner-sm">
+                                <img src="{% static 'images/banner_audio_user.jpg' %}" alt="Quloqchinda musiqa tinglayotgan foydalanuvchi" class="promo-banner-img">
                                 <div class="promo-banner-scrim"></div>
                                 <div class="promo-banner-content">
                                     <span class="promo-pill"><i class="bi bi-headphones"></i> AUDIO XITLAR • SOVG'A G'ILOF</span>
                                     <h3 class="promo-title">Sof Ovoz va <span>Shovqinsiz Dunyo</span></h3>
                                     <p class="promo-desc">
-                                        Apple AirPods Max, AirPods Pro 2 va Sony WH-1000XM5 — har bir ohangni studiya sifatida his eting.
+                                        AirPods Max va Sony WH-1000XM5 bilan har bir ohangni studiya sifatida his eting.
                                     </p>
                                     <a href="?category={{ cat.id }}#trending-products" class="promo-cta-btn">
                                         Audio tanlash <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
+                        {% elif 'soat' in cat.name|lower or 'watch' in cat.name|lower %}
+                            <!-- KICHIKROQ KOMPAKT AQLLI SOAT LIFESTYLE BANNERI -->
+                            <div class="promo-banner promo-banner-sm">
+                                <img src="{% static 'images/banner_watch_user.jpg' %}" alt="Yugurishda aqlli soatdan foydalanuvchi" class="promo-banner-img">
+                                <div class="promo-banner-scrim"></div>
+                                <div class="promo-banner-content">
+                                    <span class="promo-pill"><i class="bi bi-smartwatch"></i> SPORT VA SALOMATLIK</span>
+                                    <h3 class="promo-title">Har Qadamingiz <span>Nazorat Ostida</span></h3>
+                                    <p class="promo-desc">
+                                        Apple Watch Ultra 2 va Galaxy Watch — mashg'ulot va yurak urishini aniq kuzating.
+                                    </p>
+                                    <a href="?category={{ cat.id }}#trending-products" class="promo-cta-btn">
+                                        Soatlarni ko'rish <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
                         {% elif 'kamera' in cat.name|lower %}
-                            <!-- KAMERALAR VA KREATORLAR REKLAMA BANNERI -->
+                            <!-- O'RTA KAMERALAR VA KREATORLAR LIFESTYLE BANNERI -->
                             <div class="promo-banner">
-                                <img src="/media/products/api_sony-alpha-a7-iv-mirrorless.jpg" alt="Kameralar" class="promo-banner-img">
+                                <img src="{% static 'images/banner_camera_user.jpg' %}" alt="Kamera bilan suratga olayotgan fotograf" class="promo-banner-img">
                                 <div class="promo-banner-scrim"></div>
                                 <div class="promo-banner-content">
                                     <span class="promo-pill"><i class="bi bi-camera-reels-fill"></i> KREATORLAR TANLOVI • 0% TO'LOV</span>

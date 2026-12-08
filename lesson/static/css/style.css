@@ -6,10 +6,10 @@
     --primary: #5b63f5;
     --primary-dark: #4338ca;
     --hero-bg: #03060f;
-    --bg-page: #ffffff;
+    --bg-page: #f5f0e6;
     --text-dark: #0f172a;
     --text-muted: #64748b;
-    --border-light: #e5e7eb;
+    --border-light: #e6dfd3;
 }
 
 * {
@@ -350,8 +350,8 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
    3. Clean Circular Category Strip (Spacious & Click-to-Section)
    ============================================================================== */
 .category-strip {
-    padding: 2.75rem 0 2.25rem;
-    background: #ffffff;
+    padding: 2.5rem 0 2rem;
+    background: #f5f0e6;
 }
 
 .category-strip-grid {
@@ -388,8 +388,8 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
     justify-content: center;
     margin-bottom: 0.7rem;
     transition: all 0.25s ease;
-    border: 2.5px solid #e2e8f0;
-    background-color: #f8fafc;
+    border: 2.5px solid #e6dfd3;
+    background-color: #ffffff;
     overflow: hidden;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
@@ -436,7 +436,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
    ============================================================================== */
 .trending-section {
     padding: 0.75rem 0 4.5rem;
-    background: #ffffff;
+    background: #f5f0e6;
 }
 
 .trending-header {
@@ -696,7 +696,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
 
 .trend-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #e6dfd3;
     border-radius: 14px;
     padding: 12px;
     display: flex;
@@ -704,6 +704,7 @@ body:not(.dark-store) .hero-bg-slide .hero-img-light {
     position: relative;
     transition: all 0.25s ease;
     height: 100%;
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
 }
 
 .trend-card:hover {
@@ -1149,17 +1150,32 @@ body.dark-store footer .text-dark {
 }
 
 .promo-banner.promo-banner-lg {
-    min-height: 305px;
+    min-height: 325px;
+}
+
+.promo-banner.promo-banner-sm {
+    min-height: 175px;
+}
+.promo-banner.promo-banner-sm .promo-banner-content {
+    padding: 1.5rem 2.25rem;
+}
+.promo-banner.promo-banner-sm .promo-title {
+    font-size: clamp(1.2rem, 2vw, 1.65rem);
+    margin-bottom: 0.4rem;
+}
+.promo-banner.promo-banner-sm .promo-desc {
+    font-size: 0.86rem;
+    margin-bottom: 1rem;
 }
 
 .promo-banner-img {
     position: absolute;
     right: 0;
     top: 0;
-    width: 56%;
+    width: 60%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: center 22%;
     z-index: 1;
 }
 

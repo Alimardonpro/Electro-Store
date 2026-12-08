@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Maxsus Static CSS Fayli -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=16">
 </head>
 <body class="dark-store">
 
@@ -140,20 +140,34 @@
                         </div>
                     </div>
 
-                    <!-- 2-bosqich (3s+): Ptichka va "Mahsulot yo'lda!" -->
+                    <!-- 2-bosqich (3s+): Ptichka, "Mahsulot yo'lda!" va tanlov tugmalari -->
                     <div class="delivery-check-phase">
                         <svg class="check-circle-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle class="check-circle-ring" cx="40" cy="40" r="36" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round"/>
                             <path class="check-circle-tick" d="M24 41 L35 52 L57 29" stroke="#22c55e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         <h2 class="display-6 fw-bold mb-2">Mahsulot yo'lda!</h2>
-                        <p class="small opacity-75 mb-0">Buyurtmangiz muvaffaqiyatli jo'natildi</p>
+                        <p class="small opacity-75 mb-4">Buyurtmangiz muvaffaqiyatli jo'natildi. Qayerga o'tamiz?</p>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            {% if recent_order.primary_product_id %}
+                                <a href="{% url 'shop:product_detail' recent_order.primary_product_id %}" class="promo-cta-btn">
+                                    <i class="bi bi-box-seam"></i> Mahsulot sahifasiga
+                                </a>
+                            {% endif %}
+                            <button type="button" onclick="closeDeliveryOverlay()" class="btn btn-outline-primary nav-btn">
+                                <i class="bi bi-cart3 me-1"></i> Savatchada qolish
+                            </button>
+                            <a href="{% url 'shop:product_list' %}#trending-products" onclick="goBackFromCart(event)" class="btn btn-outline-secondary nav-btn">
+                                <i class="bi bi-grid me-1"></i> Katalogga o'tish
+                            </a>
+                        </div>
                     </div>
 
                 </div>
             </div>
 
-            <!-- Overlay yopilgandan keyingi toza xulosa -->
+            <!-- Overlay yopilgandan keyingi toza xulosa (Karzinka sahifasida) -->
             <div class="delivery-summary-done-card text-center">
                 <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 56px; height: 56px; background: rgba(34, 197, 94, 0.14); color: #22c55e;">
                     <i class="bi bi-check-lg fs-2"></i>
@@ -179,9 +193,16 @@
                     </div>
                 </div>
 
-                <a href="{% url 'shop:product_list' %}#trending-products" onclick="goBackFromCart(event)" class="promo-cta-btn">
-                    <i class="bi bi-arrow-left"></i> Katalogga qaytish
-                </a>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    {% if recent_order.primary_product_id %}
+                        <a href="{% url 'shop:product_detail' recent_order.primary_product_id %}" class="promo-cta-btn">
+                            <i class="bi bi-arrow-left"></i> Mahsulot sahifasiga qaytish
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'shop:product_list' %}#trending-products" onclick="goBackFromCart(event)" class="btn btn-outline-primary nav-btn">
+                        <i class="bi bi-grid-fill me-1"></i> Katalogga qaytish
+                    </a>
+                </div>
             </div>
         {% endif %}
 
@@ -334,6 +355,15 @@
 
             // To'liq ekranli yuk mashina -> 3s -> Ptichka ("Mahsulot yo'lda!") animatsiyasi
             const overlay = document.getElementById('deliveryFullscreenOverlay');
+            window.closeDeliveryOverlay = function() {
+                if (!overlay) return;
+                overlay.classList.add('is-closing');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    if (overlay.parentNode) overlay.remove();
+                }, 420);
+            };
+
             if (overlay) {
                 document.body.style.overflow = 'hidden';
 
@@ -341,24 +371,10 @@
                     overlay.classList.add('is-done');
                 }, 3000);
 
+                // Foydalanuvchi tugma bosmasa ham, 6 soniyada overlay silliq yopilib Savatchada xulosa qoladi
                 setTimeout(() => {
-                    overlay.classList.add('is-closing');
-                    document.body.style.overflow = '';
-
-                    const mode = overlay.dataset.mode;
-                    const productId = overlay.dataset.productId;
-                    const catalogUrl = overlay.dataset.catalogUrl;
-
-                    setTimeout(() => {
-                        overlay.remove();
-                        if (mode === 'instant' && productId) {
-                            const returnUrl = sessionStorage.getItem('electrostore_return_url') || catalogUrl;
-                            sessionStorage.setItem('electrostore_restore_pending', '1');
-                            sessionStorage.setItem('electrostore_last_product', productId);
-                            window.location.href = returnUrl + '#product-card-' + productId;
-                        }
-                    }, 420);
-                }, 4600);
+                    window.closeDeliveryOverlay();
+                }, 6200);
             }
         })();
     </script>
