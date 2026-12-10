@@ -40,8 +40,6 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'rest_framework',
     'shop',
-    'library',  
-    'sportclub',
 ]
 
 MIDDLEWARE = [
